@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 148" width="1200" height="148" role="img" aria-label="3D Cyber Horizon Footer - Hirushan Rajapaksha">
+  <defs>
+    <linearGradient id="footBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="50%" stop-color="#0B1324"/>
+      <stop offset="100%" stop-color="#070B16"/>
+    </linearGradient>
+    <linearGradient id="footBorder" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#00FFA3" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="waveGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.05"/>
+      <stop offset="50%" stop-color="#00F0FF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="waveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.05"/>
+      <stop offset="50%" stop-color="#00FFA3" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#00F0FF" stop-opacity="0.05"/>
+    </linearGradient>
+    <radialGradient id="horizonGlow" cx="50%" cy="100%" r="55%">
+      <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#7C3AED" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#050811" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="footClip">
+      <rect x="6" y="6" width="1188" height="136" rx="18"/>
+    </clipPath>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, monospace; }
+      @keyframes pulseLine {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 0.95; }
+      }
+      .glow-wave { animation: pulseLine 4s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#footClip)">
+    <rect x="6" y="6" width="1188" height="136" rx="18" fill="url(#footBg)"/>
+    <rect x="6" y="6" width="1188" height="136" rx="18" fill="url(#horizonGlow)"/>
+
+    <!-- 3D Perspective Cyber Wireframe Waves -->
+    <g fill="none" class="glow-wave">
+      <path d="M 0 112 Q 200 72 400 104 T 800 98 T 1200 108" stroke="url(#waveGrad1)" stroke-width="1.5"/>
+      <path d="M 0 124 Q 240 88 480 114 T 960 106 T 1200 120" stroke="url(#waveGrad2)" stroke-width="1.2"/>
+      <path d="M 0 136 Q 300 102 600 124 T 1200 130" stroke="url(#waveGrad1)" stroke-width="1"/>
+    </g>
+
+    <!-- Perspective Vertical Grid Ribs -->
+    <g stroke="#00F0FF" stroke-opacity="0.1" stroke-width="1">
+      <line x1="600" y1="88" x2="600" y2="142"/>
+      <line x1="500" y1="88" x2="410" y2="142"/>
+      <line x1="400" y1="88" x2="220" y2="142"/>
+      <line x1="300" y1="88" x2="40" y2="142"/>
+      <line x1="700" y1="88" x2="790" y2="142"/>
+      <line x1="800" y1="88" x2="980" y2="142"/>
+      <line x1="900" y1="88" x2="1160" y2="142"/>
+    </g>
+
+    <!-- Typography -->
+    <text x="600" y="48" text-anchor="middle" class="mono" font-size="11.5" fill="#00FFA3" letter-spacing="2.4">// ENCRYPTED TRANSMISSION COMPLETE</text>
+    <text x="600" y="80" text-anchor="middle" class="sans" font-size="20" font-weight="700" fill="#F8FAFC" letter-spacing="0.8">
+      Hirushan Rajapaksha <tspan fill="#00F0FF">·</tspan> <tspan fill="#94A3B8" font-weight="400">Callsign HIRU</tspan>
+    </text>
+    <text x="600" y="106" text-anchor="middle" class="mono" font-size="11" fill="#64748B" letter-spacing="1.4">
+      UNIVERSITY OF KELANIYA  ·  COMPUTER SCIENCE  ·  STAY CURIOUS, STAY SECURE
+    </text>
+  </g>
+
+  <rect x="6" y="6" width="1188" height="136" rx="18" fill="none" stroke="url(#footBorder)" stroke-width="1.3"/>
+</svg>
