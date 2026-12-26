@@ -620,118 +620,118 @@ def fetch_github_data() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Matching Cybersecurity SOC Crest Emblem & ~450-Tile Sampling
+# Matching Cybersecurity Holographic 3D Earth & ~450-Tile Sampling
 # ---------------------------------------------------------------------------
 def build_cyber_emblem_image() -> Image.Image:
-    """Render a matching 240x240 raster of the SOC Hex Shield + HR emblem for 450-tile sampling."""
+    """Render a matching 240x240 raster of the Holographic Cyber Earth for 450-tile sampling."""
     size = 240
     cx = cy = size / 2.0
-    img = Image.new("RGB", (size, size), (8, 12, 16))
+    img = Image.new("RGB", (size, size), (6, 12, 20))
     px = img.load()
     for y in range(size):
         for x in range(size):
-            dist = math.hypot((x - cx) / cx, (y - cy) / cy)
-            glow = max(0.0, 1.0 - dist * 0.92)
-            r = int(8 + glow * 10)
-            g = int(14 + glow * 44)
-            b = int(20 + glow * 34)
-            px[x, y] = (r, g, b)
+            nx = (x - cx) / (size * 0.46)
+            ny = (y - cy) / (size * 0.46)
+            d = math.hypot(nx, ny)
+            if d <= 1.0:
+                # 3D sphere lighting from top-left (-0.42, -0.42, 0.80)
+                nz = math.sqrt(max(0.0, 1.0 - d * d))
+                light = max(0.08, min(1.0, -nx * 0.42 - ny * 0.42 + nz * 0.82))
+                rim = (1.0 - nz) ** 2.4
+                r = int(min(255, 8 + light * 14 + rim * 26))
+                g = int(min(255, 22 + light * 48 + rim * 120))
+                b = int(min(255, 42 + light * 92 + rim * 115))
+                px[x, y] = (r, g, b)
+            else:
+                px[x, y] = (6, 12, 20)
 
     draw = ImageDraw.Draw(img)
-    # Concentric radar rings
-    draw.ellipse((24, 24, 216, 216), outline=(27, 103, 64), width=2)
-    draw.ellipse((46, 46, 194, 194), outline=(38, 50, 56), width=2)
-
-    # Shield polygon matching the SVG crest
-    shield_pts = [
-        (120, 36),
-        (184, 62),
-        (180, 134),
-        (120, 198),
-        (60, 134),
-        (56, 62),
+    # Stylized emerald continents matching the vector globe
+    land_polys = [
+        # Europe + Africa
+        [(94, 54), (118, 48), (132, 62), (124, 82), (102, 86), (92, 72)],
+        [(98, 92), (128, 94), (138, 120), (128, 160), (112, 174), (98, 146), (90, 114)],
+        # Asia + India/Sri Lanka + SE Asia
+        [(134, 52), (178, 56), (194, 78), (186, 108), (166, 118), (154, 134), (144, 114), (132, 92)],
+        # Australia
+        [(168, 146), (192, 144), (196, 166), (176, 172)],
+        # Americas (left edge)
+        [(36, 62), (64, 58), (74, 84), (62, 104), (44, 96)],
+        [(56, 114), (74, 120), (78, 154), (64, 176), (52, 152)],
     ]
-    draw.polygon(shield_pts, fill=(13, 28, 26), outline=(57, 229, 140))
-    inner_shield = [
-        (120, 48),
-        (172, 70),
-        (168, 130),
-        (120, 184),
-        (72, 130),
-        (68, 70),
-    ]
-    draw.polygon(inner_shield, fill=(15, 34, 30), outline=(88, 166, 255))
+    for poly in land_polys:
+        draw.polygon(poly, fill=(32, 148, 96), outline=(57, 229, 140))
 
-    # Apex intelligence-blue diamond
-    draw.polygon([(120, 54), (128, 64), (120, 74), (112, 64)], fill=(88, 166, 255))
-
-    # Bold geometric 'HR' monogram (matching SVG coordinates)
-    # H in crisp metallic white-silver
-    draw.rectangle((78, 86, 91, 148), fill=(230, 237, 243))
-    draw.rectangle((107, 86, 120, 148), fill=(230, 237, 243))
-    draw.rectangle((91, 111, 107, 123), fill=(57, 229, 140))
-    # R in cyber green
-    draw.rectangle((128, 86, 141, 148), fill=(57, 229, 140))
-    draw.rectangle((141, 86, 162, 98), fill=(57, 229, 140))
-    draw.rectangle((150, 98, 163, 116), fill=(57, 229, 140))
-    draw.rectangle((141, 111, 158, 122), fill=(57, 229, 140))
-    draw.polygon([(142, 122), (165, 148), (150, 148), (133, 122)], fill=(57, 229, 140))
+    # Bright telemetry ping near Sri Lanka / Indian Ocean
+    draw.ellipse((150, 126, 162, 138), fill=(154, 255, 189))
     return img
 
 
 def cyber_emblem_svg(scale: float = 1.0, id_prefix: str = "emb") -> str:
-    """Crisp pure-SVG Cybersecurity SOC Shield + HR Monogram emblem centered at (0, 0) in a 200x200 space."""
+    """Crisp animated 3D Holographic Cyber Earth centered at (0, 0) in a 200x200 space."""
+    # Seamless 240px-wide stylized world continent strip (repeated twice for smooth infinite rotation)
+    land_paths = (
+        # North & South America
+        "M -98 -44 L -76 -52 L -60 -38 L -56 -16 L -70 -2 L -84 -10 L -94 -26 Z "
+        "M -68 6 L -50 12 L -44 38 L -54 64 L -66 56 L -72 28 Z "
+        # Europe & Africa
+        "M -18 -54 L 8 -60 L 22 -44 L 16 -24 L -4 -20 L -18 -34 Z "
+        "M -12 -12 L 16 -10 L 28 14 L 18 52 L 2 64 L -12 36 L -20 8 Z "
+        # Asia, India, Sri Lanka & SE Asia
+        "M 24 -56 L 70 -52 L 92 -32 L 88 -4 L 68 8 L 54 24 L 46 28 L 38 10 L 24 -8 Z "
+        # Australia
+        "M 66 34 L 92 32 L 98 54 L 76 62 L 62 48 Z "
+        # Greenland / Arctic accent
+        "M -46 -72 L -20 -74 L -16 -60 L -42 -58 Z"
+    )
+    spin_cls = "" if STATIC_MODE else "earth-spin"
+    ping_cls = "" if STATIC_MODE else "earth-ping"
     return f"""
     <g transform="scale({scale:.4f})">
-      <!-- Deep obsidian-emerald radar backdrop -->
-      <circle cx="0" cy="0" r="100" fill="url(#{id_prefix}Bg)"/>
-      <circle cx="0" cy="0" r="82" fill="none" stroke="{CYBER_GREEN}" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="6 5"/>
-      <circle cx="0" cy="0" r="64" fill="none" stroke="{INTEL_BLUE}" stroke-opacity="0.22" stroke-width="1"/>
-      <line x1="-92" y1="0" x2="92" y2="0" stroke="{CARD_BORDER}" stroke-width="0.9" opacity="0.55"/>
-      <line x1="0" y1="-92" x2="0" y2="92" stroke="{CARD_BORDER}" stroke-width="0.9" opacity="0.55"/>
+      <!-- Deep Ocean 3D Sphere Base -->
+      <circle cx="0" cy="0" r="100" fill="url(#{id_prefix}Ocean)"/>
 
-      <!-- Subtle circuit traces radiating from shield -->
-      <g stroke="{CYBER_GREEN}" stroke-opacity="0.35" stroke-width="1.2" fill="none">
-        <path d="M -78 -28 L -64 -28 L -54 -18"/>
-        <circle cx="-78" cy="-28" r="2.5" fill="{CYBER_GREEN}" stroke="none"/>
-        <path d="M 78 24 L 64 24 L 54 14"/>
-        <circle cx="78" cy="24" r="2.5" fill="{INTEL_BLUE}" stroke="none"/>
-        <path d="M -70 36 L -54 36"/>
-        <circle cx="-70" cy="36" r="2.2" fill="{METALLIC_SILVER}" stroke="none"/>
-        <path d="M 70 -36 L 54 -36"/>
-        <circle cx="70" cy="-36" r="2.2" fill="{CYBER_GREEN}" stroke="none"/>
+      <!-- Subtle Latitude & Longitude Telemetry Grid -->
+      <g fill="none" stroke="{INTEL_BLUE}" stroke-opacity="0.22" stroke-width="0.9">
+        <ellipse cx="0" cy="0" rx="100" ry="34"/>
+        <ellipse cx="0" cy="0" rx="100" ry="68"/>
+        <line x1="-100" y1="0" x2="100" y2="0"/>
+        <ellipse cx="0" cy="0" rx="34" ry="100"/>
+        <ellipse cx="0" cy="0" rx="68" ry="100"/>
+        <line x1="0" y1="-100" x2="0" y2="100"/>
       </g>
 
-      <!-- Outer Beveled Cyber Shield -->
-      <path d="M 0 -72 L 58 -48 L 54 16 C 51 44 26 66 0 78 C -26 66 -51 44 -54 16 L -58 -48 Z"
-            fill="url(#{id_prefix}ShieldFill)" stroke="url(#{id_prefix}ShieldStroke)" stroke-width="2.6" stroke-linejoin="round"/>
-
-      <!-- Inner Tactical Facet -->
-      <path d="M 0 -61 L 47 -40 L 44 13 C 41 36 21 55 0 65 C -21 55 -41 36 -44 13 L -47 -40 Z"
-            fill="none" stroke="{INTEL_BLUE}" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round"/>
-
-      <!-- Shield Left Metallic Gloss Facet -->
-      <path d="M 0 -61 L -47 -40 L -44 13 C -41 36 -21 55 0 65 Z"
-            fill="#FFFFFF" opacity="0.035"/>
-
-      <!-- Apex Intelligence Diamond Node -->
-      <polygon points="0,-54 7,-45 0,-36 -7,-45" fill="{INTEL_BLUE}"/>
-      <polygon points="0,-50 3.5,-45 0,-40 -3.5,-45" fill="#E6EDF3" opacity="0.9"/>
-
-      <!-- Geometric 'HR' Monogram -->
-      <g transform="translate(0, 4)">
-        <!-- H (Metallic Silver-White) -->
-        <rect x="-36" y="-26" width="11" height="54" rx="2" fill="{TEXT_PRIMARY}"/>
-        <rect x="-11" y="-26" width="11" height="54" rx="2" fill="{TEXT_PRIMARY}"/>
-        <rect x="-25" y="-5" width="14" height="10" rx="1.5" fill="{CYBER_GREEN}"/>
-        <!-- R (Cyber Green with bright highlight) -->
-        <path d="M 8 -26 L 28 -26 C 36 -26 41 -21 41 -12 C 41 -4 36 1 28 2 L 42 28 L 29 28 L 17 3 L 19 3 L 19 28 L 8 28 Z M 19 -17 L 19 -6 L 26 -6 C 29 -6 30 -8 30 -11.5 C 30 -15 29 -17 26 -17 Z"
-              fill="url(#{id_prefix}GreenGrad)"/>
+      <!-- Rotating Stylized Cyber-Green Continents (seamless 240px wrap) -->
+      <g class="{spin_cls}">
+        <g transform="translate(0, 0)">
+          <path d="{land_paths}" fill="url(#{id_prefix}LandGrad)" stroke="{CYBER_GREEN}" stroke-opacity="0.7" stroke-width="1.1" stroke-linejoin="round"/>
+          <!-- Cyber Network Arcs across Globe -->
+          <path d="M 48 26 Q 12 -18 -64 -24" fill="none" stroke="{CYBER_GREEN}" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M 48 26 Q 28 -16 4 -36" fill="none" stroke="{INTEL_BLUE}" stroke-opacity="0.7" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M 48 26 Q 68 38 80 46" fill="none" stroke="{WARN_AMBER}" stroke-opacity="0.65" stroke-width="1.1" stroke-dasharray="3 3"/>
+          <!-- Sri Lanka Primary SOC Node Ping -->
+          <circle class="{ping_cls}" cx="48" cy="26" r="7" fill="none" stroke="{CYBER_GREEN}" stroke-width="1.4"/>
+          <circle cx="48" cy="26" r="3" fill="#9AFFBD"/>
+          <circle cx="-64" cy="-24" r="2.2" fill="{INTEL_BLUE}"/>
+          <circle cx="4" cy="-36" r="2.2" fill="{CYBER_GREEN}"/>
+          <circle cx="80" cy="46" r="2.2" fill="{WARN_AMBER}"/>
+        </g>
+        <g transform="translate(240, 0)">
+          <path d="{land_paths}" fill="url(#{id_prefix}LandGrad)" stroke="{CYBER_GREEN}" stroke-opacity="0.7" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M 48 26 Q 12 -18 -64 -24" fill="none" stroke="{CYBER_GREEN}" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M 48 26 Q 28 -16 4 -36" fill="none" stroke="{INTEL_BLUE}" stroke-opacity="0.7" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle cx="48" cy="26" r="3" fill="#9AFFBD"/>
+          <circle cx="-64" cy="-24" r="2.2" fill="{INTEL_BLUE}"/>
+          <circle cx="4" cy="-36" r="2.2" fill="{CYBER_GREEN}"/>
+        </g>
       </g>
 
-      <!-- Bottom Micro Telemetry Line -->
-      <line x1="-22" y1="45" x2="22" y2="45" stroke="{CYBER_GREEN}" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="0" cy="45" r="2.2" fill="#9AFFBD"/>
+      <!-- 3D Planetary Shading (Day/Night Terminator + Atmospheric Rim Glow) -->
+      <circle cx="0" cy="0" r="100" fill="url(#{id_prefix}Shadow)"/>
+      <circle cx="0" cy="0" r="99" fill="none" stroke="url(#{id_prefix}AtmosRim)" stroke-width="3.2"/>
+
+      <!-- Crisp Specular Atmospheric Highlight -->
+      <ellipse cx="-34" cy="-38" rx="34" ry="18" transform="rotate(-32 -34 -38)" fill="#FFFFFF" opacity="0.14"/>
     </g>"""
 
 
@@ -849,7 +849,7 @@ def smil_or_empty(tag: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 1. Animated Profile Header (1280 x 460)
+# 1. Unified Minimal SOC Hero + Embedded Kali Terminal Card (1280 x 652)
 # ---------------------------------------------------------------------------
 def render_header(
     fonts: FontManager,
@@ -857,13 +857,12 @@ def render_header(
     data: dict[str, Any],
     avatar_img: Image.Image,
 ) -> str:
-    W, H = 1280, 460
+    W, H = 1280, 652
     tr = CardCharTracker()
-    cx, cy = 235.0, 232.0
-    avatar_r = 98.0
+    kali_ic = icons["kalilinux"]
 
-    # Sample ~450 matching tiles from the cyber crest raster
-    tiles = sample_avatar_tiles(avatar_img, radius=avatar_r, grid_n=24)
+    # Atom center in upper-left hero zone
+    cx, cy = 228.0, 230.0
 
     # 52 weekly contribution radial bars
     weeks = data["weeks"][-52:]
@@ -877,14 +876,14 @@ def render_header(
         angle_deg = (i / 52.0) * 360.0 - 90.0
         angle_rad = math.radians(angle_deg)
         ratio = math.sqrt(total / max_week) if total > 0 else 0.0
-        r_in = 132.0
-        r_out = r_in + 6.0 + ratio * 24.0
+        r_in = 128.0
+        r_out = r_in + 5.0 + ratio * 19.0
         x1 = cx + math.cos(angle_rad) * r_in
         y1 = cy + math.sin(angle_rad) * r_in
         x2 = cx + math.cos(angle_rad) * r_out
         y2 = cy + math.sin(angle_rad) * r_out
         if total == 0:
-            col = "#1E2A32"
+            col = "#1D2830"
         elif ratio < 0.35:
             col = HEAT_SCALE[2]
         elif ratio < 0.7:
@@ -893,12 +892,12 @@ def render_header(
             col = HEAT_SCALE[4]
         radial_bars.append(
             f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
-            f'stroke="{col}" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>'
+            f'stroke="{col}" stroke-width="2.2" stroke-linecap="round" opacity="0.82"/>'
         )
 
-    # 8 orbiting technology logos on dashed circle r=182
+    # 8 orbiting technology logos on dashed outer circle r=168
     orbit_keys = ["python", "c", "csharp", "javascript", "react", "nodedotjs", "kalilinux", "wireshark"]
-    orbit_r = 182.0
+    orbit_r = 168.0
     orbit_nodes = []
     for idx, key in enumerate(orbit_keys):
         ic = icons[key]
@@ -913,49 +912,99 @@ def render_header(
             f'<g transform="translate({ox:.1f},{oy:.1f})">\n'
             f'  <g>\n'
             f'    {counter_anim}\n'
-            f'    <circle r="16" fill="#0D141C" stroke="{CARD_BORDER}" stroke-width="1.4"/>\n'
-            f'    <circle r="14.2" fill="none" stroke="{ic["hex"]}" stroke-opacity="0.35" stroke-width="0.9"/>\n'
-            f'    <g transform="translate(-8.5,-8.5) scale(0.71)">\n'
+            f'    <circle r="14.5" fill="#0B1219" stroke="{CARD_BORDER}" stroke-width="1.2"/>\n'
+            f'    <circle r="12.8" fill="none" stroke="{ic["hex"]}" stroke-opacity="0.35" stroke-width="0.9"/>\n'
+            f'    <g transform="translate(-7.8,-7.8) scale(0.65)">\n'
             f'      <path d="{ic["path"]}" fill="{ic["hex"]}"/>\n'
             f'    </g>\n'
             f'  </g>\n'
             f'</g>'
         )
 
-    # Tiles SVG
-    tile_rects = []
-    if not STATIC_MODE:
-        for t in tiles:
-            tile_rects.append(
-                f'<rect class="av-tile" x="{t["x"]:.2f}" y="{t["y"]:.2f}" '
-                f'width="{t["w"]:.2f}" height="{t["w"]:.2f}" rx="1.2" fill="{t["color"]}" '
-                f'style="--dx:{t["dx"]:.1f}px;--dy:{t["dy"]:.1f}px;--r:{t["rot"]:.1f}deg;'
-                f'animation-delay:{t["delay"]:.2f}s"/>'
+    # 3D Cyber-Atom: 3 tilted elliptical shells + 6 orbiting glowing electrons + clustered 3D nucleus
+    atom_rx, atom_ry = 114.0, 42.0
+    atom_ellipse_d = f"M {-atom_rx:.1f} 0 A {atom_rx:.1f} {atom_ry:.1f} 0 1 0 {atom_rx:.1f} 0 A {atom_rx:.1f} {atom_ry:.1f} 0 1 0 {-atom_rx:.1f} 0 Z"
+    atom_shells = [
+        (-58.0, CYBER_GREEN, 5.4, 0.0, -2.7),
+        (0.0, INTEL_BLUE, 6.6, -1.1, -4.4),
+        (58.0, WARN_AMBER, 5.9, -2.0, -4.95),
+    ]
+    atom_orbits_svg = []
+    for s_idx, (tilt, col, dur, begin1, begin2) in enumerate(atom_shells):
+        if STATIC_MODE:
+            e1 = f'<circle cx="{atom_rx * 0.82:.1f}" cy="{atom_ry * 0.56:.1f}" r="5.5" fill="{col}" stroke="#FFFFFF" stroke-width="1.2"/>'
+            e2 = f'<circle cx="{-atom_rx * 0.78:.1f}" cy="{-atom_ry * 0.62:.1f}" r="4.5" fill="#E6EDF3" stroke="{col}" stroke-width="1.4"/>'
+        else:
+            e1 = (
+                f'<g>\n'
+                f'  <animateMotion dur="{dur:.2f}s" begin="{begin1:.2f}s" repeatCount="indefinite">\n'
+                f'    <mpath href="#atomPath"/>\n'
+                f'  </animateMotion>\n'
+                f'  <circle r="11" fill="{col}" opacity="0.28"/>\n'
+                f'  <circle r="5.2" fill="{col}" stroke="#FFFFFF" stroke-width="1.2"/>\n'
+                f'</g>'
             )
+            e2 = (
+                f'<g>\n'
+                f'  <animateMotion dur="{dur:.2f}s" begin="{begin2:.2f}s" repeatCount="indefinite">\n'
+                f'    <mpath href="#atomPath"/>\n'
+                f'  </animateMotion>\n'
+                f'  <circle r="9" fill="{col}" opacity="0.22"/>\n'
+                f'  <circle r="4.2" fill="#E6EDF3" stroke="{col}" stroke-width="1.3"/>\n'
+                f'</g>'
+            )
+        atom_orbits_svg.append(
+            f'<g transform="rotate({tilt:.1f})">\n'
+            f'  <path d="{atom_ellipse_d}" fill="none" stroke="{col}" stroke-opacity="0.16" stroke-width="5"/>\n'
+            f'  <path d="{atom_ellipse_d}" fill="none" stroke="{col}" stroke-opacity="0.72" stroke-width="1.6"/>\n'
+            f'  <path d="{atom_ellipse_d}" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="0.7" stroke-dasharray="14 26"/>\n'
+            f'  {e1}\n'
+            f'  {e2}\n'
+            f'</g>'
+        )
 
-    # Right column text & exact hmtx layout
-    rx = 468.0
-    cmd_text = tr.add("hirushan@github:~$ whoami", "Fragment Mono", 400)
-    name_text = tr.add(PROFILE["name"], "Bricolage Grotesque", 800)
-    # Check exact name width at 70px
-    name_w = fonts.measure(name_text, "Bricolage Grotesque", 800, 70.0)
-    name_size = 70.0 if name_w <= 775.0 else round(70.0 * (775.0 / name_w), 1)
+    # Clustered 3D metallic-emerald & blue nucleons
+    nucleons = [
+        (-10, -8, 10.5, "nucGreen"),
+        (11, -7, 10.0, "nucBlue"),
+        (-11, 9, 9.8, "nucBlue"),
+        (10, 10, 10.2, "nucGreen"),
+        (0, -14, 9.2, "nucSilver"),
+        (0, 14, 9.2, "nucSilver"),
+        (0, 0, 12.0, "nucCore"),
+    ]
+    nucleus_svg = []
+    for nx, ny, nr, gid in nucleons:
+        nucleus_svg.append(
+            f'<circle cx="{nx}" cy="{ny}" r="{nr:.1f}" fill="url(#{gid})" stroke="#080C10" stroke-opacity="0.5" stroke-width="0.9"/>'
+            f'<ellipse cx="{nx - nr * 0.28:.1f}" cy="{ny - nr * 0.32:.1f}" rx="{nr * 0.34:.1f}" ry="{nr * 0.18:.1f}" '
+            f'transform="rotate(-25 {nx - nr * 0.28:.1f} {ny - nr * 0.32:.1f})" fill="#FFFFFF" opacity="0.32"/>'
+        )
 
-    node_tag = tr.add(f"SOC.PROFILE // {USERNAME}", "Fragment Mono", 400)
+    # Top slim Kali window bar
+    top_cmd = tr.add("hirushan@kali: ~", "Fragment Mono", 400)
+    online_txt = tr.add("online · usually replies in a commit", "Fragment Mono", 400)
+    online_w = fonts.measure(online_txt, "Fragment Mono", 400, 11.0)
     live_tag = tr.add(data["data_label"], "Fragment Mono", 400)
-    live_tag_w = fonts.measure(live_tag, "Fragment Mono", 400, 11.5) + 26.0
+    live_tag_w = fonts.measure(live_tag, "Fragment Mono", 400, 10.5) + 24.0
+
+    # Right hero column
+    rx = 456.0
+    cmd_text = tr.add("hirushan@kali:~$ whoami", "Fragment Mono", 400)
+    name_text = tr.add(PROFILE["name"], "Bricolage Grotesque", 800)
+    name_w = fonts.measure(name_text, "Bricolage Grotesque", 800, 68.0)
+    name_size = 68.0 if name_w <= 785.0 else round(68.0 * (785.0 / name_w), 1)
 
     roles = [tr.add(r, "Fragment Mono", 400) for r in PROFILE["roles_cycle"]]
-    role_widths = [fonts.measure(r, "Fragment Mono", 400, 20.0) for r in roles]
+    role_widths = [fonts.measure(r, "Fragment Mono", 400, 19.5) for r in roles]
 
-    # Typewriter CSS for 4 roles over 16s loop (4s each)
     tw_css_parts = []
     tw_elements = []
     if STATIC_MODE:
         w0 = role_widths[0]
         tw_elements.append(
-            f'<text x="{rx:.1f}" y="218" font-family="Fragment Mono" font-size="20" fill="{CYBER_GREEN}">{esc(roles[0])}</text>'
-            f'<rect x="{rx + w0 + 6:.1f}" y="200" width="11" height="22" rx="2" fill="{CYBER_GREEN}"/>'
+            f'<text x="{rx:.1f}" y="220" font-family="Fragment Mono" font-size="19.5" fill="{CYBER_GREEN}">{esc(roles[0])}</text>'
+            f'<rect x="{rx + w0 + 6:.1f}" y="203" width="10" height="21" rx="2" fill="{CYBER_GREEN}"/>'
         )
     else:
         for i, (rtxt, rw) in enumerate(zip(roles, role_widths)):
@@ -965,7 +1014,6 @@ def render_header(
             hold_p = start_p + 20.0
             erase_p = start_p + 23.5
             end_p = start_p + 24.5
-            # Clip rect width animation + cursor x animation
             tw_css_parts.append(
                 f"@keyframes twClip{i} {{\n"
                 f"  0%, {start_p:.2f}% {{ width: 0px; }}\n"
@@ -980,89 +1028,214 @@ def render_header(
                 f"  {erase_p:.2f}% {{ opacity: 1; transform: translateX(0px); }}\n"
                 f"  {end_p:.2f}%, 100% {{ opacity: 0; transform: translateX(0px); }}\n"
                 f"}}\n"
-                f".tw-clip-{i} {{ animation: twClip{i} 16s steps({max(len(rtxt), 10)}, end) infinite; }}\n"
-                f".tw-cur-{i} {{ animation: twCur{i} 16s steps({max(len(rtxt), 10)}, end) infinite; }}\n"
+                f".tw-clip-{i} {{ animation: twClip{i} 14s steps({max(len(rtxt), 10)}, end) infinite; }}\n"
+                f".tw-cur-{i} {{ animation: twCur{i} 14s steps({max(len(rtxt), 10)}, end) infinite; }}\n"
             )
             tw_elements.append(
-                f'<clipPath id="twClipPath{i}"><rect class="tw-clip-{i}" x="{rx:.1f}" y="194" width="0" height="34"/></clipPath>\n'
-                f'<text x="{rx:.1f}" y="218" clip-path="url(#twClipPath{i})" '
-                f'font-family="Fragment Mono" font-size="20" fill="{CYBER_GREEN}">{esc(rtxt)}</text>\n'
+                f'<clipPath id="twClipPath{i}"><rect class="tw-clip-{i}" x="{rx:.1f}" y="196" width="0" height="32"/></clipPath>\n'
+                f'<text x="{rx:.1f}" y="220" clip-path="url(#twClipPath{i})" '
+                f'font-family="Fragment Mono" font-size="19.5" fill="{CYBER_GREEN}">{esc(rtxt)}</text>\n'
                 f'<g class="tw-cur-{i}">\n'
-                f'  <rect class="blink-cur" x="{rx:.1f}" y="200" width="11" height="22" rx="2" fill="{CYBER_GREEN}"/>\n'
+                f'  <rect class="blink-cur" x="{rx:.1f}" y="203" width="10" height="21" rx="2" fill="{CYBER_GREEN}"/>\n'
                 f'</g>'
             )
 
-    # Info lines
-    meta1 = tr.add(f"{PROFILE['university']}  ·  {PROFILE['location']}", "Bricolage Grotesque", 500)
-    meta2 = tr.add("Computer Science | Cybersecurity Specialization", "Fragment Mono", 400)
-    meta3 = tr.add(PROFILE["exploring"], "Bricolage Grotesque", 500)
+    # Ultra-clean minimal credential strip
+    cred_line = tr.add("University of Kelaniya  ·  Computer Science (Cybersecurity)  ·  Sri Lanka", "Bricolage Grotesque", 500)
+    sub_explore = tr.add("Exploring Cybersecurity, Ethical Hacking & Full-Stack Engineering", "Fragment Mono", 400)
 
-    # 4 Telemetry Stat Pills
+    # Unified sleek 4-metric glass bar (minimal hairline dividers instead of heavy separate boxes)
     st = data["stats"]
-    pills = [
+    metrics = [
         ("FOLLOWERS", fmt_num(st["followers"]), INTEL_BLUE),
         ("STARS", fmt_num(st["stars"]), WARN_AMBER),
         ("REPOSITORIES", fmt_num(st["repos"]), METALLIC_SILVER),
         ("YEARLY CONTRIBS", fmt_num(st["yearly_contributions"]), CYBER_GREEN),
     ]
-    pill_svgs = []
-    pill_w = 180.0
-    pill_gap = 14.0
-    pill_y = 354.0
-    for idx, (lbl, val, col) in enumerate(pills):
-        px = rx + idx * (pill_w + pill_gap)
+    bar_w = 782.0
+    col_w = bar_w / 4.0
+    bar_y = 314.0
+    metric_cells = []
+    for idx, (lbl, val, col) in enumerate(metrics):
+        mx = rx + idx * col_w
         tr.add(lbl, "Fragment Mono", 400)
         tr.add(val, "Bricolage Grotesque", 700)
-        pill_svgs.append(
-            f'<g transform="translate({px:.1f},{pill_y:.1f})">\n'
-            f'  <rect width="{pill_w:.1f}" height="68" rx="12" fill="#0B1117" stroke="{CARD_BORDER}" stroke-width="1.2"/>\n'
-            f'  <rect x="0" y="0" width="4" height="68" rx="2" fill="{col}" opacity="0.85"/>\n'
-            f'  <text x="16" y="25" font-family="Fragment Mono" font-size="10.5" fill="{TEXT_MUTED}" letter-spacing="0.8">{esc(lbl)}</text>\n'
-            f'  <text x="16" y="53" font-family="Bricolage Grotesque" font-weight="700" font-size="24" fill="{TEXT_PRIMARY}">{esc(val)}</text>\n'
+        divider = (
+            f'<line x1="{mx:.1f}" y1="{bar_y + 14:.1f}" x2="{mx:.1f}" y2="{bar_y + 56:.1f}" stroke="{CARD_BORDER}" stroke-width="1"/>'
+            if idx > 0
+            else ""
+        )
+        metric_cells.append(
+            f'{divider}\n'
+            f'<circle cx="{mx + 22:.1f}" cy="{bar_y + 23:.1f}" r="3" fill="{col}"/>\n'
+            f'<text x="{mx + 32:.1f}" y="{bar_y + 27:.1f}" font-family="Fragment Mono" font-size="10.5" fill="{TEXT_MUTED}" letter-spacing="0.8">{esc(lbl)}</text>\n'
+            f'<text x="{mx + 22:.1f}" y="{bar_y + 55:.1f}" font-family="Bricolage Grotesque" font-weight="700" font-size="24" fill="{TEXT_PRIMARY}">{esc(val)}</text>'
+        )
+
+    # -----------------------------------------------------------------------
+    # Lower Minimal Kali Terminal 2x2 About Matrix (120% speed: 15.6s loop)
+    # -----------------------------------------------------------------------
+    section_lbl = tr.add("KALI.ZSH // ABOUT ME", "Fragment Mono", 400)
+    section_lbl_w = fonts.measure(section_lbl, "Fragment Mono", 400, 10.5, letter_spacing=1.2)
+
+    qa_cards = [
+        (
+            "$ whoami",
+            "IDENTITY",
+            CYBER_GREEN,
+            "#0A1713",
+            "Computer Science undergraduate at the University of Kelaniya, specializing in Cybersecurity.",
+        ),
+        (
+            "$ cat passions.log",
+            "PASSION",
+            INTEL_BLUE,
+            "#0A131F",
+            "Cybersecurity, ethical hacking, CTF competitions and full-stack development.",
+        ),
+        (
+            "$ ./stack --core",
+            "STACK",
+            WARN_AMBER,
+            "#19130A",
+            "Python, C, C#, JavaScript and the MERN stack.",
+        ),
+        (
+            "$ cat mission.cfg",
+            "GOAL",
+            "#9AFFBD",
+            "#0B1814",
+            "Become a skilled cybersecurity professional and build secure, innovative software solutions.",
+        ),
+    ]
+
+    qa_x0 = 40.0
+    qa_y0 = 434.0
+    qa_gap_x = 18.0
+    qa_gap_y = 14.0
+    qa_w = (W - 80.0 - qa_gap_x) / 2.0  # 591px each
+    qa_h = 82.0
+
+    qa_loop = 15.6  # snappy 120% cadence
+    qa_slot = 2.65
+    qa_css = []
+    qa_clips = []
+    qa_svgs = []
+
+    for idx, (cmd, tag, accent, tint, ans) in enumerate(qa_cards):
+        col_i = idx % 2
+        row_i = idx // 2
+        qx = qa_x0 + col_i * (qa_w + qa_gap_x)
+        qy = qa_y0 + row_i * (qa_h + qa_gap_y)
+
+        tr.add(cmd, "Fragment Mono", 400)
+        tr.add(tag, "Fragment Mono", 400)
+        tr.add(ans, "Bricolage Grotesque", 500)
+
+        cmd_w = fonts.measure(cmd, "Fragment Mono", 400, 12.5) + 12.0
+        tag_w = fonts.measure(tag, "Fragment Mono", 400, 9.5, letter_spacing=0.9) + 16.0
+        ans_lines = fonts.wrap_text(ans, "Bricolage Grotesque", 500, 14.2, qa_w - 42.0)
+
+        t0 = idx * qa_slot
+        p0 = (t0 / qa_loop) * 100.0
+        p1 = ((t0 + 0.18) / qa_loop) * 100.0
+        p_tw = ((t0 + 0.72) / qa_loop) * 100.0
+        p_ans = ((t0 + 0.96) / qa_loop) * 100.0
+        p_hold = (14.3 / qa_loop) * 100.0
+        p_end = (15.2 / qa_loop) * 100.0
+
+        if not STATIC_MODE:
+            qa_css.append(
+                f"@keyframes qaCard{idx} {{\n"
+                f"  0%, {p0:.2f}% {{ opacity: 0.28; }}\n"
+                f"  {p1:.2f}%, {p_hold:.2f}% {{ opacity: 1; }}\n"
+                f"  {p_end:.2f}%, 100% {{ opacity: 0.28; }}\n"
+                f"}}\n"
+                f"@keyframes qaType{idx} {{\n"
+                f"  0%, {p0:.2f}% {{ width: 0px; }}\n"
+                f"  {p_tw:.2f}%, {p_hold:.2f}% {{ width: {cmd_w:.1f}px; }}\n"
+                f"  {p_end:.2f}%, 100% {{ width: 0px; }}\n"
+                f"}}\n"
+                f"@keyframes qaAns{idx} {{\n"
+                f"  0%, {p_tw:.2f}% {{ opacity: 0; transform: translateY(4px); }}\n"
+                f"  {p_ans:.2f}%, {p_hold:.2f}% {{ opacity: 1; transform: translateY(0px); }}\n"
+                f"  {p_end:.2f}%, 100% {{ opacity: 0; }}\n"
+                f"}}\n"
+                f".qa-card-{idx} {{ animation: qaCard{idx} {qa_loop:.2f}s ease-out infinite; }}\n"
+                f".qa-tw-{idx} {{ animation: qaType{idx} {qa_loop:.2f}s steps(20, end) infinite; }}\n"
+                f".qa-ans-{idx} {{ animation: qaAns{idx} {qa_loop:.2f}s ease-out infinite; opacity: 0; }}\n"
+            )
+
+        cw_str = f"{cmd_w:.1f}" if STATIC_MODE else "0"
+        tw_c = "" if STATIC_MODE else f' class="qa-tw-{idx}"'
+        qa_clips.append(
+            f'  <clipPath id="qaCmdClip{idx}"><rect{tw_c} x="{qx + 18:.1f}" y="{qy + 8:.1f}" width="{cw_str}" height="20"/></clipPath>'
+        )
+
+        ans_svg = []
+        base_ay = qy + (49.0 if len(ans_lines) > 1 else 56.0)
+        for li, ln in enumerate(ans_lines[:2]):
+            ans_svg.append(
+                f'<text x="{qx + 18:.1f}" y="{base_ay + li * 19.5:.1f}" font-family="Bricolage Grotesque" '
+                f'font-weight="500" font-size="14.2" fill="{TEXT_PRIMARY}">{esc(ln)}</text>'
+            )
+
+        c_cls = "" if STATIC_MODE else f' class="qa-card-{idx}"'
+        a_cls = "" if STATIC_MODE else f' class="qa-ans-{idx}"'
+        qa_svgs.append(
+            f'<g{c_cls}>\n'
+            f'  <rect x="{qx:.1f}" y="{qy:.1f}" width="{qa_w:.1f}" height="{qa_h:.1f}" rx="12" fill="{tint}" stroke="{accent}" stroke-opacity="0.24" stroke-width="1"/>\n'
+            f'  <rect x="{qx:.1f}" y="{qy + 12:.1f}" width="3" height="{qa_h - 24:.1f}" rx="1.5" fill="{accent}" opacity="0.9"/>\n'
+            f'  <text x="{qx + 18:.1f}" y="{qy + 24:.1f}" clip-path="url(#qaCmdClip{idx})" font-family="Fragment Mono" font-size="12.5" fill="{accent}">{esc(cmd)}</text>\n'
+            f'  <g transform="translate({qx + qa_w - tag_w - 14:.1f}, {qy + 11:.1f})">\n'
+            f'    <rect width="{tag_w:.1f}" height="18" rx="9" fill="#0B1117" stroke="{accent}" stroke-opacity="0.45" stroke-width="0.9"/>\n'
+            f'    <text x="{tag_w / 2:.1f}" y="12.2" text-anchor="middle" font-family="Fragment Mono" font-size="9.5" fill="{accent}" letter-spacing="0.9">{esc(tag)}</text>\n'
+            f'  </g>\n'
+            f'  <g{a_cls}>\n'
+            f'    {"".join(ans_svg)}\n'
+            f'  </g>\n'
             f'</g>'
         )
 
+    # Bottom ultra-slim tmux status bar
+    tmux_left = tr.add("KALI // SOC", "Fragment Mono", 400)
+    tmux_mid = tr.add("0:profile*   1:about-me", "Fragment Mono", 400)
+    tmux_right = tr.add("hirushan@kali:~$", "Fragment Mono", 400)
+    tmux_right_w = fonts.measure(tmux_right, "Fragment Mono", 400, 11.0)
+
     defs = f"""
-  <clipPath id="avatarCircleClip">
-    <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{avatar_r:.1f}"/>
-  </clipPath>
-  <clipPath id="avatarLocalClip">
-    <circle cx="0" cy="0" r="{avatar_r:.1f}"/>
-  </clipPath>
-  <linearGradient id="ringEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
-    <stop offset="0%" stop-color="{CYBER_GREEN}"/>
-    <stop offset="50%" stop-color="{METALLIC_SILVER}"/>
-    <stop offset="100%" stop-color="{CYBER_GREEN}" stop-opacity="0.25"/>
-  </linearGradient>
-  <linearGradient id="bioScanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-    <stop offset="0%" stop-color="{CYBER_GREEN}" stop-opacity="0"/>
-    <stop offset="50%" stop-color="{CYBER_GREEN}" stop-opacity="0.55"/>
-    <stop offset="100%" stop-color="{CYBER_GREEN}" stop-opacity="0"/>
+  <path id="atomPath" d="{atom_ellipse_d}"/>
+  <linearGradient id="topHairline" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="{INTEL_BLUE}" stop-opacity="0.9"/>
+    <stop offset="45%" stop-color="{CYBER_GREEN}" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="{INTEL_BLUE}" stop-opacity="0.25"/>
   </linearGradient>
   <radialGradient id="avatarGlow" cx="50%" cy="50%" r="50%">
-    <stop offset="55%" stop-color="{CYBER_GREEN}" stop-opacity="0.16"/>
+    <stop offset="0%" stop-color="{CYBER_GREEN}" stop-opacity="0.24"/>
+    <stop offset="48%" stop-color="{INTEL_BLUE}" stop-opacity="0.10"/>
     <stop offset="100%" stop-color="{CYBER_GREEN}" stop-opacity="0"/>
   </radialGradient>
-  <radialGradient id="hdrEmbBg" cx="50%" cy="42%" r="60%">
-    <stop offset="0%" stop-color="#122B24"/>
-    <stop offset="65%" stop-color="#0B161C"/>
-    <stop offset="100%" stop-color="#070B0F"/>
-  </radialGradient>
-  <linearGradient id="hdrEmbShieldFill" x1="0%" y1="0%" x2="100%" y2="100%">
-    <stop offset="0%" stop-color="#172A2E"/>
-    <stop offset="55%" stop-color="#0D191D"/>
-    <stop offset="100%" stop-color="#091116"/>
-  </linearGradient>
-  <linearGradient id="hdrEmbShieldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-    <stop offset="0%" stop-color="#9AFFBD"/>
+  <radialGradient id="nucCore" cx="35%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#E9FFF4"/>
     <stop offset="45%" stop-color="{CYBER_GREEN}"/>
-    <stop offset="100%" stop-color="{METALLIC_SILVER}"/>
-  </linearGradient>
-  <linearGradient id="hdrEmbGreenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="100%" stop-color="#114A31"/>
+  </radialGradient>
+  <radialGradient id="nucGreen" cx="35%" cy="30%" r="70%">
     <stop offset="0%" stop-color="#9AFFBD"/>
-    <stop offset="55%" stop-color="{CYBER_GREEN}"/>
-    <stop offset="100%" stop-color="#269E5E"/>
-  </linearGradient>
+    <stop offset="50%" stop-color="{CYBER_GREEN}"/>
+    <stop offset="100%" stop-color="#144D34"/>
+  </radialGradient>
+  <radialGradient id="nucBlue" cx="35%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#B8DEFF"/>
+    <stop offset="50%" stop-color="{INTEL_BLUE}"/>
+    <stop offset="100%" stop-color="#173A66"/>
+  </radialGradient>
+  <radialGradient id="nucSilver" cx="35%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#ECEFF1"/>
+    <stop offset="55%" stop-color="{METALLIC_SILVER}"/>
+    <stop offset="100%" stop-color="#37474F"/>
+  </radialGradient>
+{chr(10).join(qa_clips)}
 """
 
     css = f"""
@@ -1070,353 +1243,451 @@ def render_header(
   from {{ transform: rotate(0deg); }}
   to {{ transform: rotate(360deg); }}
 }}
-@keyframes spinCCW {{
-  from {{ transform: rotate(360deg); }}
-  to {{ transform: rotate(0deg); }}
+@keyframes atomPulse {{
+  0%, 100% {{ transform: scale(1); opacity: 0.95; }}
+  50% {{ transform: scale(1.06); opacity: 1; }}
 }}
-@keyframes tileCycle {{
-  0% {{ opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.35); }}
-  18% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }}
-  30% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }}
-  38%, 74% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg) scale(1); }}
-  80% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }}
-  96%, 100% {{ opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.35); }}
-}}
-@keyframes photoFade {{
-  0%, 28% {{ opacity: 0; }}
-  36%, 76% {{ opacity: 1; }}
-  84%, 100% {{ opacity: 0; }}
-}}
-@keyframes bioScan {{
-  0%, 36% {{ opacity: 0; transform: translateY(-108px); }}
-  40% {{ opacity: 0.95; transform: translateY(-96px); }}
-  62% {{ opacity: 0.95; transform: translateY(96px); }}
-  68%, 100% {{ opacity: 0; transform: translateY(108px); }}
-}}
-@keyframes pulseOnline {{
-  0% {{ transform: scale(1); opacity: 0.75; }}
-  70% {{ transform: scale(2.1); opacity: 0; }}
-  100% {{ transform: scale(2.1); opacity: 0; }}
+@keyframes atomDrift {{
+  from {{ transform: rotate(0deg); }}
+  to {{ transform: rotate(360deg); }}
 }}
 @keyframes blinkCur {{
   0%, 49% {{ opacity: 1; }}
   50%, 100% {{ opacity: 0.15; }}
 }}
-.spin-ring-1 {{ transform-origin: 0px 0px; animation: {'none' if STATIC_MODE else 'spinCW 22s linear infinite'}; }}
-.spin-ring-2 {{ transform-origin: 0px 0px; animation: {'none' if STATIC_MODE else 'spinCCW 30s linear infinite'}; }}
 .orbit-group {{ transform-origin: 0px 0px; animation: {'none' if STATIC_MODE else 'spinCW 36s linear infinite'}; }}
-.av-tile {{ transform-box: fill-box; transform-origin: center; animation: {'none' if STATIC_MODE else 'tileCycle 14s cubic-bezier(0.22, 1, 0.36, 1) infinite'}; }}
-.av-photo {{ animation: {'none' if STATIC_MODE else 'photoFade 14s ease-in-out infinite'}; opacity: {'1' if STATIC_MODE else '0'}; }}
-.bio-scan {{ animation: {'none' if STATIC_MODE else 'bioScan 14s ease-in-out infinite'}; opacity: 0; }}
-.pulse-dot {{ transform-origin: 0px 0px; animation: {'none' if STATIC_MODE else 'pulseOnline 2.4s ease-out infinite'}; }}
-.blink-cur {{ animation: {'none' if STATIC_MODE else 'blinkCur 0.85s steps(2, start) infinite'}; }}
+.atom-nucleus {{ transform-origin: 0px 0px; animation: {'none' if STATIC_MODE else 'atomPulse 3.2s ease-in-out infinite'}; }}
+.atom-shell-ring {{ transform-origin: 0px 0px; animation: {'none' if STATIC_MODE else 'atomDrift 48s linear infinite'}; }}
+.blink-cur {{ animation: {'none' if STATIC_MODE else 'blinkCur 0.8s steps(2, start) infinite'}; }}
 {''.join(tw_css_parts)}
+{''.join(qa_css)}
 """
 
     body = f"""
+  <!-- Top Slim Kali SOC Window Bar -->
+  <rect x="1" y="1" width="{W - 2}" height="44" fill="#0A1017"/>
+  <rect x="1" y="1" width="{W - 2}" height="2" fill="url(#topHairline)"/>
+  <line x1="1" y1="45" x2="{W - 1}" y2="45" stroke="{CARD_BORDER}" stroke-width="1"/>
+
+  <!-- Left Kali Dragon + Session Path -->
+  <g transform="translate(22, 11)">
+    <rect width="24" height="24" rx="6" fill="#0E1E2E" stroke="{INTEL_BLUE}" stroke-opacity="0.55" stroke-width="1"/>
+    <g transform="translate(4, 4) scale(0.67)">
+      <path d="{kali_ic["path"]}" fill="{INTEL_BLUE}"/>
+    </g>
+  </g>
+  <text x="56" y="27.5" font-family="Fragment Mono" font-size="12.5" fill="{TEXT_PRIMARY}">{esc(top_cmd)}</text>
+
+  <!-- Right Online Indicator + Telemetry Status -->
+  <g transform="translate({W - 32 - live_tag_w - online_w - 34:.1f}, 11)">
+    <circle cx="8" cy="11.5" r="3.2" fill="{CYBER_GREEN}"/>
+    <text x="18" y="15.5" font-family="Fragment Mono" font-size="11" fill="{TEXT_MUTED}">{esc(online_txt)}</text>
+  </g>
+  <g transform="translate({W - 24 - live_tag_w:.1f}, 11)">
+    <rect width="{live_tag_w:.1f}" height="23" rx="11.5" fill="#0D1E17" stroke="{CYBER_GREEN if not data['is_sample'] else WARN_AMBER}" stroke-opacity="0.55" stroke-width="1"/>
+    <circle cx="11.5" cy="11.5" r="3" fill="{CYBER_GREEN if not data['is_sample'] else WARN_AMBER}"/>
+    <text x="20" y="15" font-family="Fragment Mono" font-size="10.5" fill="{CYBER_GREEN if not data['is_sample'] else WARN_AMBER}">{esc(live_tag)}</text>
+  </g>
+
+  <!-- UPPER HERO ZONE -->
   <!-- Ambient avatar radar glow -->
-  <circle cx="{cx:.1f}" cy="{cy:.1f}" r="205" fill="url(#avatarGlow)"/>
+  <circle cx="{cx:.1f}" cy="{cy:.1f}" r="185" fill="url(#avatarGlow)"/>
 
   <!-- 52-week contribution radial halo -->
   <g>{''.join(radial_bars)}</g>
 
-  <!-- Orbiting tech logos track & nodes -->
+  <!-- Orbiting tech logos + 3D Cyber-Atom Structure -->
   <g transform="translate({cx:.1f},{cy:.1f})">
-    <circle r="{orbit_r:.1f}" fill="none" stroke="{CARD_BORDER}" stroke-width="1.2" stroke-dasharray="5 6"/>
+    <circle r="{orbit_r:.1f}" fill="none" stroke="{CARD_BORDER}" stroke-width="1.1" stroke-dasharray="4 6"/>
     <g class="orbit-group">
       {''.join(orbit_nodes)}
     </g>
 
-    <!-- Spinning emerald-green & metallic-silver security rings -->
-    <g class="spin-ring-1">
-      <circle r="118" fill="none" stroke="url(#ringEmerald)" stroke-width="2.8" stroke-dasharray="78 24 22 18 54 28"/>
-      <circle r="113" fill="none" stroke="{METALLIC_SILVER}" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6 8"/>
-    </g>
-    <g class="spin-ring-2">
-      <circle r="125" fill="none" stroke="{METALLIC_SILVER}" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="32 16 10 14"/>
-      <circle r="125" fill="none" stroke="{CYBER_GREEN}" stroke-opacity="0.65" stroke-width="1.8" stroke-dasharray="18 110"/>
+    <!-- Subtle Outer Quantum Ring -->
+    <g class="atom-shell-ring">
+      <circle r="118" fill="none" stroke="{METALLIC_SILVER}" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="10 18"/>
     </g>
 
-    <!-- Avatar base & assembled tiles + cross-fade SOC cyber crest + biometric sweep -->
-    <circle r="{avatar_r + 2:.1f}" fill="#080C10" stroke="{CARD_BORDER}" stroke-width="2"/>
-    <g clip-path="url(#avatarLocalClip)">
-      <g>{''.join(tile_rects)}</g>
-      <g class="av-photo">
-        {cyber_emblem_svg(scale=avatar_r / 100.0, id_prefix="hdrEmb")}
-      </g>
-      <g class="bio-scan">
-        <rect x="{-avatar_r:.1f}" y="-14" width="{avatar_r * 2:.1f}" height="28" fill="url(#bioScanGrad)"/>
-        <line x1="{-avatar_r:.1f}" y1="0" x2="{avatar_r:.1f}" y2="0" stroke="{CYBER_GREEN}" stroke-width="2"/>
-      </g>
-    </g>
-    <circle r="{avatar_r:.1f}" fill="none" stroke="{CYBER_GREEN}" stroke-opacity="0.45" stroke-width="1.5"/>
+    <!-- 3 Tilted 3D Elliptical Atom Orbits + Orbiting Electrons -->
+    <g>{''.join(atom_orbits_svg)}</g>
 
-    <!-- Online status bubble -->
-    <g transform="translate(72, 72)">
-      <circle r="12" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.6"/>
-      <circle class="pulse-dot" r="6" fill="{CYBER_GREEN}"/>
-      <circle r="5.5" fill="{CYBER_GREEN}"/>
+    <!-- Glowing 3D Nucleus Cluster -->
+    <g class="atom-nucleus">
+      <circle r="32" fill="{CYBER_GREEN}" opacity="0.16"/>
+      {''.join(nucleus_svg)}
     </g>
   </g>
 
-  <!-- Right Column SOC Identity -->
+  <!-- Right Identity Column -->
   <g>
-    <!-- Top telemetry strip -->
-    <text x="{rx:.1f}" y="44" font-family="Fragment Mono" font-size="11.5" fill="{TEXT_MUTED}" letter-spacing="1.2">{esc(node_tag)}</text>
-    <g transform="translate({W - 36 - live_tag_w:.1f}, 27)">
-      <rect width="{live_tag_w:.1f}" height="24" rx="12" fill="#0F1F18" stroke="{CYBER_GREEN if not data['is_sample'] else WARN_AMBER}" stroke-opacity="0.55" stroke-width="1"/>
-      <circle cx="12" cy="12" r="3.5" fill="{CYBER_GREEN if not data['is_sample'] else WARN_AMBER}"/>
-      <text x="22" y="16" font-family="Fragment Mono" font-size="10.5" fill="{CYBER_GREEN if not data['is_sample'] else WARN_AMBER}">{esc(live_tag)}</text>
-    </g>
-    <line x1="{rx:.1f}" y1="58" x2="{W - 36}" y2="58" stroke="{CARD_BORDER}" stroke-width="1"/>
-
-    <!-- Terminal whoami -->
-    <text x="{rx:.1f}" y="94" font-family="Fragment Mono" font-size="16" fill="{TEXT_MUTED}">
-      <tspan fill="{CYBER_GREEN}">hirushan@github</tspan><tspan fill="{TEXT_MUTED}">:~$</tspan><tspan fill="{TEXT_PRIMARY}"> whoami</tspan>
+    <text x="{rx:.1f}" y="100" font-family="Fragment Mono" font-size="14.5">
+      <tspan fill="{CYBER_GREEN}">hirushan@kali</tspan><tspan fill="{TEXT_MUTED}">:~$</tspan><tspan fill="{TEXT_PRIMARY}"> whoami</tspan>
     </text>
 
-    <!-- Display Name (Bricolage Grotesque 800, 70px) -->
-    <text x="{rx:.1f}" y="170" font-family="Bricolage Grotesque" font-weight="800" font-size="{name_size:.1f}" fill="{TEXT_PRIMARY}" letter-spacing="-1.2">{esc(name_text)}</text>
+    <text x="{rx:.1f}" y="174" font-family="Bricolage Grotesque" font-weight="800" font-size="{name_size:.1f}" fill="{TEXT_PRIMARY}" letter-spacing="-1.2">{esc(name_text)}</text>
 
     <!-- Monospace Typewriter Cycling Roles -->
     {''.join(tw_elements)}
 
-    <!-- Academic & Location Details -->
-    <g transform="translate({rx:.1f}, 256)">
-      <circle cx="6" cy="-4" r="3.5" fill="{INTEL_BLUE}"/>
-      <text x="18" y="0" font-family="Bricolage Grotesque" font-weight="500" font-size="16.5" fill="{TEXT_PRIMARY}">{esc(meta1)}</text>
+    <!-- Minimal Single-Line Credentials + Exploration -->
+    <text x="{rx:.1f}" y="260" font-family="Bricolage Grotesque" font-weight="500" font-size="16" fill="{TEXT_PRIMARY}">{esc(cred_line)}</text>
+    <text x="{rx:.1f}" y="286" font-family="Fragment Mono" font-size="12.5" fill="{TEXT_MUTED}">{esc(sub_explore)}</text>
 
-      <circle cx="6" cy="24" r="3.5" fill="{CYBER_GREEN}"/>
-      <text x="18" y="28" font-family="Fragment Mono" font-size="14" fill="{METALLIC_SILVER}">{esc(meta2)}</text>
+    <!-- Unified Minimal 4-Metric Glass Bar -->
+    <rect x="{rx:.1f}" y="{bar_y:.1f}" width="{bar_w:.1f}" height="70" rx="13" fill="#0A1016" stroke="{CARD_BORDER}" stroke-width="1.1"/>
+    {''.join(metric_cells)}
+  </g>
 
-      <circle cx="6" cy="52" r="3.5" fill="{WARN_AMBER}"/>
-      <text x="18" y="56" font-family="Bricolage Grotesque" font-weight="500" font-size="15.5" fill="{TEXT_MUTED}">{esc(meta3)}</text>
-    </g>
+  <!-- Subtle Horizontal Divider with Centered Kali Label -->
+  <line x1="40" y1="414" x2="{W / 2 - section_lbl_w / 2 - 16:.1f}" y2="414" stroke="{CARD_BORDER}" stroke-width="1"/>
+  <text x="{W / 2:.1f}" y="418" text-anchor="middle" font-family="Fragment Mono" font-size="10.5" fill="{TEXT_MUTED}" letter-spacing="1.2">{esc(section_lbl)}</text>
+  <line x1="{W / 2 + section_lbl_w / 2 + 16:.1f}" y1="414" x2="{W - 40}" y2="414" stroke="{CARD_BORDER}" stroke-width="1"/>
 
-    <!-- 4 Telemetry Stat Pills -->
-    {''.join(pill_svgs)}
+  <!-- LOWER EMBEDDED KALI TERMINAL 2x2 ABOUT MATRIX -->
+  <g>{''.join(qa_svgs)}</g>
+
+  <!-- Ultra-Slim Bottom tmux Status Bar -->
+  <g transform="translate(0, {H - 28})">
+    <rect x="1" y="0" width="{W - 2}" height="27" fill="#080F16"/>
+    <line x1="1" y1="0" x2="{W - 1}" y2="0" stroke="{CARD_BORDER}" stroke-width="1"/>
+    <path d="M 1 0 L 112 0 L 122 13.5 L 112 27 L 1 27 Z" fill="{CYBER_GREEN}"/>
+    <text x="16" y="17.5" font-family="Fragment Mono" font-size="10.5" fill="#080C10" font-weight="700">{esc(tmux_left)}</text>
+    <text x="138" y="17.5" font-family="Fragment Mono" font-size="10.5" fill="{TEXT_MUTED}">{esc(tmux_mid)}</text>
+    <text x="{W - 34 - tmux_right_w:.1f}" y="17.5" font-family="Fragment Mono" font-size="11" fill="{INTEL_BLUE}">{esc(tmux_right)}</text>
+    <rect class="blink-cur" x="{W - 28:.1f}" y="7.5" width="7.5" height="12.5" rx="1.2" fill="{CYBER_GREEN}"/>
   </g>
 """
-    return svg_shell(W, H, css, defs, body, fonts, tr, f"{PROFILE['name']} - Cybersecurity Profile Header")
+    return svg_shell(W, H, css, defs, body, fonts, tr, f"{PROFILE['name']} - Unified SOC Profile & About Me")
 
 
 # ---------------------------------------------------------------------------
-# 2. About Me — Kali Linux Terminal UI (1280 x 564)
+# 2. About Me — Eye-Catching Kali Linux + tmux Terminal UI (1280 x 596)
 # ---------------------------------------------------------------------------
 def render_about(fonts: FontManager, icons: dict[str, dict[str, str]]) -> str:
-    W, H = 1280, 564
+    W, H = 1280, 596
     tr = CardCharTracker()
     kali_ic = icons["kalilinux"]
 
-    win_title = tr.add("hirushan@kali: ~/about-me — zsh", "Fragment Mono", 400)
+    tab1_txt = tr.add("hirushan@kali: ~/about-me", "Fragment Mono", 400)
+    tab2_txt = tr.add("zsh · tty1", "Fragment Mono", 400)
     status_txt = tr.add("online · usually replies in a commit", "Fragment Mono", 400)
     status_w = fonts.measure(status_txt, "Fragment Mono", 400, 11.5)
+    tab1_w = fonts.measure(tab1_txt, "Fragment Mono", 400, 12.5)
+    tab2_w = fonts.measure(tab2_txt, "Fragment Mono", 400, 11.5)
 
-    # Register Kali prompt strings
-    p_user = tr.add("(hirushan@kali)", "Fragment Mono", 400)
-    p_path = tr.add("[~/about-me]", "Fragment Mono", 400)
+    # Kali 2-line prompt strings
+    p_user = tr.add("hirushan", "Fragment Mono", 400)
+    p_at = tr.add("@", "Fragment Mono", 400)
+    p_host = tr.add("kali", "Fragment Mono", 400)
+    p_path = tr.add("~/about-me", "Fragment Mono", 400)
+    p_paren_l = tr.add("(", "Fragment Mono", 400)
+    p_paren_r = tr.add(")-[", "Fragment Mono", 400)
+    p_brack_r = tr.add("]", "Fragment Mono", 400)
     p_dollar = tr.add("$", "Fragment Mono", 400)
-    p_user_w = fonts.measure(p_user, "Fragment Mono", 400, 13.5)
+
+    # Bottom tmux status bar strings
+    tmux_left = tr.add("KALI // SOC", "Fragment Mono", 400)
+    tmux_mid = tr.add("[0] 0:zsh*   1:recon   2:ctf", "Fragment Mono", 400)
+    tmux_right = tr.add("ENC: TLS-1.3  |  SRI LANKA  |  LIVE", "Fragment Mono", 400)
+    tmux_right_w = fonts.measure(tmux_right, "Fragment Mono", 400, 11.0)
 
     entries = [
         (
             "cat whoami.txt",
             "# Who are you?",
+            "IDENTITY",
+            CYBER_GREEN,
+            "#0A1C16",
             "I'm Hirushan Rajapaksha, a Computer Science undergraduate at the University of Kelaniya, specializing in Cybersecurity.",
         ),
         (
             "cat passions.log",
             "# What are you passionate about?",
+            "FOCUS",
+            INTEL_BLUE,
+            "#0B1624",
             "Cybersecurity, ethical hacking, CTF competitions and full-stack development.",
         ),
         (
             "./stack --list",
             "# What technologies do you work with?",
+            "ARSENAL",
+            WARN_AMBER,
+            "#1E170C",
             "Python, C, C#, JavaScript and the MERN stack.",
         ),
         (
             "cat mission.cfg",
             "# What's your goal?",
+            "MISSION",
+            "#9AFFBD",
+            "#0C1F18",
             "To become a skilled cybersecurity professional and build secure, innovative software solutions.",
         ),
     ]
 
-    # Pre-measure and wrap each terminal block
     left_x = 40.0
-    max_out_w = W - 120.0
+    max_out_w = W - 210.0
     laid_out = []
-    cur_y = 84.0
+    cur_y = 82.0
 
-    for cmd, comment, answer in entries:
+    for cmd, comment, tag, accent, bg_tint, answer in entries:
         tr.add(cmd, "Fragment Mono", 400)
         tr.add(comment, "Fragment Mono", 400)
+        tr.add(tag, "Fragment Mono", 400)
         tr.add(answer, "Bricolage Grotesque", 500)
+        cmd_full = f"{cmd}  {comment}"
         cmd_w = fonts.measure(cmd, "Fragment Mono", 400, 14.0)
+        full_w = fonts.measure(cmd_full, "Fragment Mono", 400, 14.0)
+        tag_w = fonts.measure(tag, "Fragment Mono", 400, 10.5) + 18.0
         out_lines = fonts.wrap_text(answer, "Bricolage Grotesque", 500, 15.5, max_out_w)
-        block_h = 46.0 + len(out_lines) * 22.0 + 18.0
+        out_h = len(out_lines) * 22.0 + 18.0
+        block_h = 40.0 + out_h + 14.0
         laid_out.append(
             {
                 "cmd": cmd,
                 "cmd_w": cmd_w,
+                "full_w": full_w,
                 "comment": comment,
+                "tag": tag,
+                "tag_w": tag_w,
+                "accent": accent,
+                "bg_tint": bg_tint,
                 "lines": out_lines,
                 "y": cur_y,
+                "out_h": out_h,
                 "h": block_h,
             }
         )
-        cur_y += block_h + 14.0
+        cur_y += block_h + 4.0
 
-    # 22-second loop timing: 4 command+output blocks appear sequentially with typing indicator
-    loop_s = 22.0
-    slot = 4.2  # 4 * 4.2 = 16.8s, hold until 20.5s, reset 21.5..22s
+    # 120% speed: 22.0s / 1.2 = 18.3s loop with snappy typewriter + output reveal
+    loop_s = 18.3
+    slot = 3.45  # 4 * 3.45 = 13.8s, hold until 17.0s, clean reset 17.8..18.3s
     css_parts = [
-        "@keyframes dotPulse { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }",
-        ".k-d1 { animation: " + ("none" if STATIC_MODE else "dotPulse 0.9s ease-in-out infinite 0s") + "; }",
-        ".k-d2 { animation: " + ("none" if STATIC_MODE else "dotPulse 0.9s ease-in-out infinite 0.18s") + "; }",
-        ".k-d3 { animation: " + ("none" if STATIC_MODE else "dotPulse 0.9s ease-in-out infinite 0.36s") + "; }",
+        "@keyframes dotPulse { 0%, 80%, 100% { opacity: 0.2; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1.15); } }",
+        ".k-d1 { transform-box: fill-box; transform-origin: center; animation: " + ("none" if STATIC_MODE else "dotPulse 0.65s ease-in-out infinite 0s") + "; }",
+        ".k-d2 { transform-box: fill-box; transform-origin: center; animation: " + ("none" if STATIC_MODE else "dotPulse 0.65s ease-in-out infinite 0.13s") + "; }",
+        ".k-d3 { transform-box: fill-box; transform-origin: center; animation: " + ("none" if STATIC_MODE else "dotPulse 0.65s ease-in-out infinite 0.26s") + "; }",
         "@keyframes termBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.12; } }",
-        ".k-cursor { animation: " + ("none" if STATIC_MODE else "termBlink 0.85s steps(2, start) infinite") + "; }",
-        "@keyframes onlineBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }",
-        ".online-dot { animation: " + ("none" if STATIC_MODE else "onlineBlink 2.2s ease-in-out infinite") + "; }",
+        ".k-cursor { animation: " + ("none" if STATIC_MODE else "termBlink 0.72s steps(2, start) infinite") + "; }",
+        "@keyframes onlineBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }",
+        ".online-dot { animation: " + ("none" if STATIC_MODE else "onlineBlink 1.8s ease-in-out infinite") + "; }",
+        "@keyframes termScan { 0% { transform: translateY(-40px); opacity: 0; } 12% { opacity: 0.55; } 88% { opacity: 0.55; } 100% { transform: translateY(560px); opacity: 0; } }",
+        ".term-scanline { animation: " + ("none" if STATIC_MODE else "termScan 9s linear infinite") + "; opacity: 0; }",
     ]
 
+    clip_defs = []
     blocks_svg = []
+    cmd_x0 = left_x + 34.0
+
     for i, b in enumerate(laid_out):
         y = b["y"]
+        out_y = y + 40.0
         t0 = i * slot
-        t_cmd_show = t0 + 0.15
-        t_out_start = t0 + 1.35
-        t_out_show = t_out_start + 0.35
+        t_type_end = t0 + 0.75
+        t_out_start = t0 + 1.10
+        t_out_show = t_out_start + 0.25
+
         p_c0 = (t0 / loop_s) * 100.0
-        p_c1 = (t_cmd_show / loop_s) * 100.0
-        p_t1 = ((t_out_start - 0.12) / loop_s) * 100.0
+        p_c1 = ((t0 + 0.10) / loop_s) * 100.0
+        p_tw = (t_type_end / loop_s) * 100.0
+        p_ld_end = ((t_out_start - 0.06) / loop_s) * 100.0
         p_o0 = (t_out_start / loop_s) * 100.0
         p_o1 = (t_out_show / loop_s) * 100.0
-        p_hold = (20.4 / loop_s) * 100.0
-        p_end = (21.5 / loop_s) * 100.0
+        p_hold = (17.0 / loop_s) * 100.0
+        p_end = (17.85 / loop_s) * 100.0
 
+        tw_w = b["full_w"] + 24.0
         if not STATIC_MODE:
             css_parts.append(
-                f"@keyframes kCmd{i} {{\n"
-                f"  0%, {p_c0:.2f}% {{ opacity: 0; transform: translateY(4px); }}\n"
+                f"@keyframes kPrompt{i} {{\n"
+                f"  0%, {p_c0:.2f}% {{ opacity: 0; transform: translateY(3px); }}\n"
                 f"  {p_c1:.2f}%, {p_hold:.2f}% {{ opacity: 1; transform: translateY(0px); }}\n"
                 f"  {p_end:.2f}%, 100% {{ opacity: 0; }}\n"
                 f"}}\n"
+                f"@keyframes kType{i} {{\n"
+                f"  0%, {p_c1:.2f}% {{ width: 0px; }}\n"
+                f"  {p_tw:.2f}%, {p_hold:.2f}% {{ width: {tw_w:.1f}px; }}\n"
+                f"  {p_end:.2f}%, 100% {{ width: 0px; }}\n"
+                f"}}\n"
                 f"@keyframes kLoad{i} {{\n"
-                f"  0%, {p_c1:.2f}% {{ opacity: 0; }}\n"
-                f"  {p_c1 + 0.4:.2f}%, {p_t1:.2f}% {{ opacity: 1; }}\n"
+                f"  0%, {p_tw:.2f}% {{ opacity: 0; }}\n"
+                f"  {p_tw + 0.35:.2f}%, {p_ld_end:.2f}% {{ opacity: 1; }}\n"
                 f"  {p_o0:.2f}%, 100% {{ opacity: 0; }}\n"
                 f"}}\n"
                 f"@keyframes kOut{i} {{\n"
-                f"  0%, {p_o0:.2f}% {{ opacity: 0; transform: translateY(5px); }}\n"
-                f"  {p_o1:.2f}%, {p_hold:.2f}% {{ opacity: 1; transform: translateY(0px); }}\n"
+                f"  0%, {p_o0:.2f}% {{ opacity: 0; transform: translateX(-8px); }}\n"
+                f"  {p_o1:.2f}%, {p_hold:.2f}% {{ opacity: 1; transform: translateX(0px); }}\n"
                 f"  {p_end:.2f}%, 100% {{ opacity: 0; }}\n"
                 f"}}\n"
-                f".k-cmd-{i} {{ animation: kCmd{i} {loop_s:.1f}s ease-out infinite; opacity: 0; }}\n"
-                f".k-load-{i} {{ animation: kLoad{i} {loop_s:.1f}s linear infinite; opacity: 0; }}\n"
-                f".k-out-{i} {{ animation: kOut{i} {loop_s:.1f}s ease-out infinite; opacity: 0; }}\n"
+                f".k-pr-{i} {{ animation: kPrompt{i} {loop_s:.2f}s ease-out infinite; opacity: 0; }}\n"
+                f".k-tw-{i} {{ animation: kType{i} {loop_s:.2f}s steps(28, end) infinite; }}\n"
+                f".k-ld-{i} {{ animation: kLoad{i} {loop_s:.2f}s linear infinite; opacity: 0; }}\n"
+                f".k-out-{i} {{ animation: kOut{i} {loop_s:.2f}s cubic-bezier(0.22, 1, 0.36, 1) infinite; opacity: 0; }}\n"
             )
 
-        cmd_cls = "" if STATIC_MODE else f' class="k-cmd-{i}"'
+        clip_w = f"{tw_w:.1f}" if STATIC_MODE else "0"
+        tw_cls = "" if STATIC_MODE else f' class="k-tw-{i}"'
+        clip_defs.append(
+            f'  <clipPath id="kaliCmdClip{i}"><rect{tw_cls} x="{cmd_x0:.1f}" y="{y + 14:.1f}" width="{clip_w}" height="24"/></clipPath>'
+        )
+
+        pr_cls = "" if STATIC_MODE else f' class="k-pr-{i}"'
         out_cls = "" if STATIC_MODE else f' class="k-out-{i}"'
 
-        # Output lines inside subtle emerald-accented terminal output block
-        out_h = len(b["lines"]) * 22.0 + 16.0
-        out_y = y + 40.0
         line_tags = []
         for li, ln in enumerate(b["lines"]):
             line_tags.append(
-                f'<text x="{left_x + 28:.1f}" y="{out_y + 21 + li * 22:.1f}" '
+                f'<text x="{left_x + 30:.1f}" y="{out_y + 23 + li * 22:.1f}" '
                 f'font-family="Bricolage Grotesque" font-weight="500" font-size="15.5" fill="{TEXT_PRIMARY}">{esc(ln)}</text>'
             )
 
         loader_svg = ""
         if not STATIC_MODE:
             loader_svg = (
-                f'<g class="k-load-{i}" transform="translate({left_x + 28:.1f}, {out_y + 12:.1f})">\n'
-                f'  <circle class="k-d1" cx="4" cy="4" r="3" fill="{CYBER_GREEN}"/>\n'
-                f'  <circle class="k-d2" cx="16" cy="4" r="3" fill="{CYBER_GREEN}"/>\n'
-                f'  <circle class="k-d3" cx="28" cy="4" r="3" fill="{CYBER_GREEN}"/>\n'
+                f'<g class="k-ld-{i}" transform="translate({left_x + 30:.1f}, {out_y + 14:.1f})">\n'
+                f'  <circle class="k-d1" cx="4" cy="4" r="3.2" fill="{b["accent"]}"/>\n'
+                f'  <circle class="k-d2" cx="16" cy="4" r="3.2" fill="{b["accent"]}"/>\n'
+                f'  <circle class="k-d3" cx="28" cy="4" r="3.2" fill="{b["accent"]}"/>\n'
                 f'</g>'
             )
 
-        # Authentic Kali 2-line zsh prompt connector + command + output
+        out_box_w = W - 82.0
+        tag_x = left_x + 14.0 + out_box_w - b["tag_w"] - 14.0
+
         blocks_svg.append(
             f'<g>\n'
-            f'  <g{cmd_cls}>\n'
-            f'    <!-- Kali 2-line zsh prompt bracket -->\n'
-            f'    <path d="M {left_x + 14:.1f} {y + 6:.1f} L {left_x:.1f} {y + 6:.1f} L {left_x:.1f} {y + 27:.1f} L {left_x + 12:.1f} {y + 27:.1f}" fill="none" stroke="{INTEL_BLUE}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n'
+            f'  <g{pr_cls}>\n'
+            f'    <!-- Kali 2-line zsh prompt connector -->\n'
+            f'    <path d="M {left_x + 14:.1f} {y + 6:.1f} L {left_x:.1f} {y + 6:.1f} L {left_x:.1f} {y + 27:.1f} L {left_x + 12:.1f} {y + 27:.1f}" fill="none" stroke="{INTEL_BLUE}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>\n'
+            f'    <circle cx="{left_x:.1f}" cy="{y + 6:.1f}" r="2.2" fill="{INTEL_BLUE}"/>\n'
             f'    <text x="{left_x + 18:.1f}" y="{y + 10:.1f}" font-family="Fragment Mono" font-size="13.5">\n'
-            f'      <tspan fill="{CYBER_GREEN}">{esc(p_user)}</tspan><tspan fill="{INTEL_BLUE}">-</tspan><tspan fill="{TEXT_PRIMARY}">{esc(p_path)}</tspan>\n'
+            f'      <tspan fill="{INTEL_BLUE}">{esc(p_paren_l)}</tspan><tspan fill="{CYBER_GREEN}">{esc(p_user)}</tspan><tspan fill="{INTEL_BLUE}">{esc(p_at)}</tspan><tspan fill="{CYBER_GREEN}">{esc(p_host)}</tspan><tspan fill="{INTEL_BLUE}">{esc(p_paren_r)}</tspan><tspan fill="{TEXT_PRIMARY}">{esc(p_path)}</tspan><tspan fill="{INTEL_BLUE}">{esc(p_brack_r)}</tspan>\n'
             f'    </text>\n'
-            f'    <text x="{left_x + 18:.1f}" y="{y + 31:.1f}" font-family="Fragment Mono" font-size="14">\n'
-            f'      <tspan fill="{INTEL_BLUE}">{esc(p_dollar)} </tspan><tspan fill="{TEXT_PRIMARY}">{esc(b["cmd"])}</tspan>\n'
-            f'    </text>\n'
-            f'    <text x="{left_x + 42 + b["cmd_w"]:.1f}" y="{y + 31:.1f}" font-family="Fragment Mono" font-size="13" fill="{TEXT_MUTED}">{esc(b["comment"])}</text>\n'
+            f'    <text x="{left_x + 18:.1f}" y="{y + 31:.1f}" font-family="Fragment Mono" font-size="14" fill="{INTEL_BLUE}">{esc(p_dollar)}</text>\n'
+            f'    <g clip-path="url(#kaliCmdClip{i})">\n'
+            f'      <text x="{cmd_x0:.1f}" y="{y + 31:.1f}" font-family="Fragment Mono" font-size="14" fill="{TEXT_PRIMARY}">{esc(b["cmd"])}</text>\n'
+            f'      <text x="{cmd_x0 + b["cmd_w"] + 16:.1f}" y="{y + 31:.1f}" font-family="Fragment Mono" font-size="13" fill="{TEXT_MUTED}">{esc(b["comment"])}</text>\n'
+            f'    </g>\n'
             f'  </g>\n'
             f'  {loader_svg}\n'
             f'  <g{out_cls}>\n'
-            f'    <rect x="{left_x + 14:.1f}" y="{out_y:.1f}" width="{W - 96:.1f}" height="{out_h:.1f}" rx="8" fill="#0A1419" stroke="#1E3038" stroke-width="1"/>\n'
-            f'    <rect x="{left_x + 14:.1f}" y="{out_y:.1f}" width="3.5" height="{out_h:.1f}" rx="1.75" fill="{CYBER_GREEN}" opacity="0.85"/>\n'
+            f'    <rect x="{left_x + 14:.1f}" y="{out_y:.1f}" width="{out_box_w:.1f}" height="{b["out_h"]:.1f}" rx="9" fill="{b["bg_tint"]}" stroke="{b["accent"]}" stroke-opacity="0.28" stroke-width="1"/>\n'
+            f'    <line x1="{left_x + 26:.1f}" y1="{out_y + 0.8:.1f}" x2="{left_x + 190:.1f}" y2="{out_y + 0.8:.1f}" stroke="{b["accent"]}" stroke-opacity="0.45" stroke-width="1"/>\n'
+            f'    <rect x="{left_x + 14:.1f}" y="{out_y:.1f}" width="4" height="{b["out_h"]:.1f}" rx="2" fill="{b["accent"]}"/>\n'
             f'    {"".join(line_tags)}\n'
+            f'    <!-- Right Category Pill -->\n'
+            f'    <g transform="translate({tag_x:.1f}, {out_y + (b["out_h"] - 22.0) / 2.0:.1f})">\n'
+            f'      <rect width="{b["tag_w"]:.1f}" height="22" rx="11" fill="#0B1117" stroke="{b["accent"]}" stroke-opacity="0.55" stroke-width="1"/>\n'
+            f'      <text x="{b["tag_w"] / 2:.1f}" y="14.5" text-anchor="middle" font-family="Fragment Mono" font-size="10.5" fill="{b["accent"]}" letter-spacing="0.8">{esc(b["tag"])}</text>\n'
+            f'    </g>\n'
             f'  </g>\n'
             f'</g>'
         )
 
-    # Bottom idle Kali prompt with blinking block cursor
     idle_y = cur_y + 2.0
-    idle_cls = "" if STATIC_MODE else ' class="k-cmd-3"'
+    idle_cls = "" if STATIC_MODE else ' class="k-pr-3"'
+
+    defs = f"""
+  <linearGradient id="kaliTitleBar" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#0D1622"/>
+    <stop offset="50%" stop-color="#0B121A"/>
+    <stop offset="100%" stop-color="#0D1820"/>
+  </linearGradient>
+  <linearGradient id="kaliTopGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="{INTEL_BLUE}" stop-opacity="0.9"/>
+    <stop offset="45%" stop-color="{CYBER_GREEN}" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="{INTEL_BLUE}" stop-opacity="0.35"/>
+  </linearGradient>
+  <linearGradient id="termScanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="{CYBER_GREEN}" stop-opacity="0"/>
+    <stop offset="50%" stop-color="{CYBER_GREEN}" stop-opacity="0.06"/>
+    <stop offset="100%" stop-color="{CYBER_GREEN}" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="kaliDragonGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="{INTEL_BLUE}" stop-opacity="0.45"/>
+    <stop offset="100%" stop-color="{INTEL_BLUE}" stop-opacity="0"/>
+  </radialGradient>
+{chr(10).join(clip_defs)}
+"""
 
     body = f"""
-  <!-- Kali Linux Terminal Window Titlebar -->
-  <rect x="1" y="1" width="{W - 2}" height="52" fill="#0B1118"/>
-  <line x1="1" y1="53" x2="{W - 1}" y2="53" stroke="{CARD_BORDER}" stroke-width="1.2"/>
+  <!-- Ambient Terminal Scan Sweep -->
+  <rect class="term-scanline" x="1" y="54" width="{W - 2}" height="52" fill="url(#termScanGrad)"/>
 
-  <!-- Kali Linux Dragon Icon + Window Title -->
-  <g transform="translate(26, 14)">
-    <rect width="26" height="26" rx="6" fill="#0E1D2B" stroke="{INTEL_BLUE}" stroke-opacity="0.45" stroke-width="1"/>
-    <g transform="translate(4, 4) scale(0.75)">
+  <!-- Kali Linux Window Titlebar -->
+  <rect x="1" y="1" width="{W - 2}" height="54" fill="url(#kaliTitleBar)"/>
+  <rect x="1" y="1" width="{W - 2}" height="2.2" fill="url(#kaliTopGlow)"/>
+  <line x1="1" y1="55" x2="{W - 1}" y2="55" stroke="{CARD_BORDER}" stroke-width="1.2"/>
+
+  <!-- Glowing Kali Dragon Badge -->
+  <g transform="translate(22, 13)">
+    <circle cx="15" cy="15" r="22" fill="url(#kaliDragonGlow)"/>
+    <rect width="30" height="30" rx="8" fill="#0E2034" stroke="{INTEL_BLUE}" stroke-opacity="0.65" stroke-width="1.2"/>
+    <g transform="translate(5, 5) scale(0.83)">
       <path d="{kali_ic["path"]}" fill="{INTEL_BLUE}"/>
     </g>
   </g>
-  <text x="64" y="32" font-family="Fragment Mono" font-size="13.5" fill="{TEXT_PRIMARY}">{esc(win_title)}</text>
 
-  <!-- Right Online Status Pill + Kali Window Controls -->
-  <g transform="translate({W - 140 - status_w - 30:.1f}, 14)">
-    <rect width="{status_w + 30:.1f}" height="26" rx="13" fill="#0D1F18" stroke="{CYBER_GREEN}" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- Active Kali Tab + Secondary Tab -->
+  <g transform="translate(64, 12)">
+    <rect width="{tab1_w + 34:.1f}" height="32" rx="8" fill="#0D141C" stroke="{CYBER_GREEN}" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="13" cy="16" r="3.2" fill="{CYBER_GREEN}"/>
+    <text x="24" y="20.5" font-family="Fragment Mono" font-size="12.5" fill="{TEXT_PRIMARY}">{esc(tab1_txt)}</text>
+  </g>
+  <g transform="translate({64 + tab1_w + 44:.1f}, 14)">
+    <rect width="{tab2_w + 22:.1f}" height="28" rx="7" fill="#0A1016" stroke="{CARD_BORDER}" stroke-width="1" opacity="0.8"/>
+    <text x="11" y="18.5" font-family="Fragment Mono" font-size="11.5" fill="{TEXT_MUTED}">{esc(tab2_txt)}</text>
+  </g>
+
+  <!-- Right Online Status Pill -->
+  <g transform="translate({W - 144 - status_w - 30:.1f}, 15)">
+    <rect width="{status_w + 30:.1f}" height="26" rx="13" fill="#0D1F18" stroke="{CYBER_GREEN}" stroke-opacity="0.55" stroke-width="1"/>
     <circle class="online-dot" cx="13" cy="13" r="3.8" fill="{CYBER_GREEN}"/>
     <text x="23" y="17" font-family="Fragment Mono" font-size="11.5" fill="{CYBER_GREEN}">{esc(status_txt)}</text>
   </g>
 
-  <!-- Minimize / Maximize / Close Window Controls -->
-  <g transform="translate({W - 108}, 27)">
-    <circle cx="0" cy="0" r="9.5" fill="#161E27" stroke="{CARD_BORDER}" stroke-width="1"/>
-    <line x1="-4" y1="0" x2="4" y2="0" stroke="{TEXT_MUTED}" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- Kali Window Controls (Min / Max / Close) -->
+  <g transform="translate({W - 108}, 28)">
+    <circle cx="0" cy="0" r="10" fill="#16202B" stroke="{CARD_BORDER}" stroke-width="1"/>
+    <line x1="-4" y1="0" x2="4" y2="0" stroke="{TEXT_MUTED}" stroke-width="1.5" stroke-linecap="round"/>
 
-    <circle cx="28" cy="0" r="9.5" fill="#161E27" stroke="{CARD_BORDER}" stroke-width="1"/>
-    <rect x="-3.8" y="-3.8" width="7.6" height="7.6" rx="1" fill="none" stroke="{TEXT_MUTED}" stroke-width="1.3" transform="translate(28, 0)"/>
+    <circle cx="28" cy="0" r="10" fill="#16202B" stroke="{CARD_BORDER}" stroke-width="1"/>
+    <rect x="-3.8" y="-3.8" width="7.6" height="7.6" rx="1.2" fill="none" stroke="{TEXT_MUTED}" stroke-width="1.3" transform="translate(28, 0)"/>
 
-    <circle cx="56" cy="0" r="9.5" fill="#2A1619" stroke="{THREAT_RED}" stroke-opacity="0.55" stroke-width="1"/>
-    <g transform="translate(56, 0)" stroke="{THREAT_RED}" stroke-width="1.4" stroke-linecap="round">
+    <circle cx="56" cy="0" r="10" fill="#2D1519" stroke="{THREAT_RED}" stroke-opacity="0.65" stroke-width="1"/>
+    <g transform="translate(56, 0)" stroke="{THREAT_RED}" stroke-width="1.5" stroke-linecap="round">
       <line x1="-3.5" y1="-3.5" x2="3.5" y2="3.5"/>
       <line x1="3.5" y1="-3.5" x2="-3.5" y2="3.5"/>
     </g>
   </g>
 
-  <!-- Terminal Session Output -->
+  <!-- Terminal Session Commands & Output Panels -->
   {"".join(blocks_svg)}
 
   <!-- Idle Bottom Kali Prompt + Blinking Green Cursor -->
   <g{idle_cls}>
-    <path d="M {left_x + 14:.1f} {idle_y + 6:.1f} L {left_x:.1f} {idle_y + 6:.1f} L {left_x:.1f} {idle_y + 27:.1f} L {left_x + 12:.1f} {idle_y + 27:.1f}" fill="none" stroke="{INTEL_BLUE}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M {left_x + 14:.1f} {idle_y + 6:.1f} L {left_x:.1f} {idle_y + 6:.1f} L {left_x:.1f} {idle_y + 27:.1f} L {left_x + 12:.1f} {idle_y + 27:.1f}" fill="none" stroke="{INTEL_BLUE}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="{left_x:.1f}" cy="{idle_y + 6:.1f}" r="2.2" fill="{INTEL_BLUE}"/>
     <text x="{left_x + 18:.1f}" y="{idle_y + 10:.1f}" font-family="Fragment Mono" font-size="13.5">
-      <tspan fill="{CYBER_GREEN}">{esc(p_user)}</tspan><tspan fill="{INTEL_BLUE}">-</tspan><tspan fill="{TEXT_PRIMARY}">{esc(p_path)}</tspan>
+      <tspan fill="{INTEL_BLUE}">{esc(p_paren_l)}</tspan><tspan fill="{CYBER_GREEN}">{esc(p_user)}</tspan><tspan fill="{INTEL_BLUE}">{esc(p_at)}</tspan><tspan fill="{CYBER_GREEN}">{esc(p_host)}</tspan><tspan fill="{INTEL_BLUE}">{esc(p_paren_r)}</tspan><tspan fill="{TEXT_PRIMARY}">{esc(p_path)}</tspan><tspan fill="{INTEL_BLUE}">{esc(p_brack_r)}</tspan>
     </text>
     <text x="{left_x + 18:.1f}" y="{idle_y + 31:.1f}" font-family="Fragment Mono" font-size="14" fill="{INTEL_BLUE}">{esc(p_dollar)}</text>
-    <rect class="k-cursor" x="{left_x + 34:.1f}" y="{idle_y + 18:.1f}" width="9.5" height="17" rx="1.5" fill="{CYBER_GREEN}"/>
+    <rect class="k-cursor" x="{left_x + 34:.1f}" y="{idle_y + 18:.1f}" width="10" height="17" rx="2" fill="{CYBER_GREEN}"/>
+  </g>
+
+  <!-- Bottom tmux / SOC Status Bar -->
+  <g transform="translate(0, {H - 32})">
+    <rect x="1" y="0" width="{W - 2}" height="31" fill="#091118"/>
+    <line x1="1" y1="0" x2="{W - 1}" y2="0" stroke="{CARD_BORDER}" stroke-width="1"/>
+    <path d="M 1 0 L 122 0 L 134 15.5 L 122 31 L 1 31 Z" fill="{CYBER_GREEN}"/>
+    <text x="18" y="20" font-family="Fragment Mono" font-size="11.5" fill="#080C10" font-weight="700">{esc(tmux_left)}</text>
+    <text x="150" y="20" font-family="Fragment Mono" font-size="11" fill="{TEXT_MUTED}">{esc(tmux_mid)}</text>
+    <text x="{W - 24 - tmux_right_w:.1f}" y="20" font-family="Fragment Mono" font-size="11" fill="{INTEL_BLUE}">{esc(tmux_right)}</text>
   </g>
 """
-    return svg_shell(W, H, "\n".join(css_parts), "", body, fonts, tr, "About Me - Kali Linux Terminal")
+    return svg_shell(W, H, "\n".join(css_parts), defs, body, fonts, tr, "About Me - Kali Linux SOC Terminal")
 
 
 # ---------------------------------------------------------------------------
@@ -2652,7 +2923,6 @@ def main() -> None:
 
     outputs: dict[str, str] = {
         "header.svg": render_header(fonts, icons, data, avatar_img),
-        "about.svg": render_about(fonts, icons),
         "tech-stack.svg": render_tech_stack(fonts, icons),
         "social-github.svg": render_social_button(fonts, icons, "github", "GitHub", "HIRUSHAN0831", 0.0),
         "social-linkedin.svg": render_social_button(fonts, icons, "linkedin", "LinkedIn", "hirushan-rajapaksha", 1.2),
