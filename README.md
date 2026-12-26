@@ -1,39 +1,53 @@
-<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif">
 <p align="center">
-  <img src = "https://github.com/7oSkaaa/7oSkaaa/blob/main/Images/about_me.gif?raw=true" width = 120px>
-
+  <img src="profile/cards/header.svg" width="100%" alt="Hirushan Rajapaksha — Cybersecurity Profile Header" />
 </p>
-<h1 align="center">Hi, <img src="https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/giphy.gif" width="35">, I'm Hirushan Rajapaksha</h1>
 
-<h3 align="center">I'm an Undergraduate Computer Science Student 😊</h3>
-<p align="center"> <img src="https://komarev.com/ghpvc/?username=HIRUSHAN0831&label=Profile%20views&color=0e75b6&style=flat" alt="100rabhcsmc" /> </p>
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=HIRUSHAN0831&label=Profile%20views&color=39E58C&style=flat" alt="Profile views" />
+</p>
 
-## 🙋 About me :
-<picture> <img align="right" src="https://github.com/7oSkaaa/7oSkaaa/blob/main/Images/Right_Side.gif?raw=true" width = 250px></picture>
+# About Me
 
-<br><br>
-- 🔭 I’m an Undergraduate at **University of Kelaniya**
+<p align="center">
+  <img src="profile/cards/about.svg" width="100%" alt="About Me — Hirushan Rajapaksha" />
+</p>
 
-- 🌱 I’m currently learning **Computer Science**
+### Languages and Tools:
 
-- 📫 How to reach me **hirushanpramuditha36@gmail.com**
+<p align="center">
+  <img src="profile/cards/tech-stack.svg" width="100%" alt="Languages and Tools — 3D Orbital Technology Stack" />
+</p>
 
-- ⚡ Fun fact **Call me as HIRU**
-  <br>
-  
+### Connect with me:
 
- <h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://www.cprogramming.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/c/c-original.svg" alt="c" width="40" height="40"/> </a> <a href="https://www.w3schools.com/css/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original-wordmark.svg" alt="css3" width="40" height="40"/> </a> <a href="https://www.w3.org/html/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original-wordmark.svg" alt="html5" width="40" height="40"/> </a> <a href="https://www.postgresql.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/postgresql/postgresql-original-wordmark.svg" alt="postgresql" width="40" height="40"/> </a> </p>
+<p align="center">
+  <a href="https://github.com/HIRUSHAN0831" target="_blank" rel="noopener noreferrer"><img src="profile/cards/social-github.svg" width="24%" alt="GitHub — HIRUSHAN0831" /></a>
+  <a href="https://www.linkedin.com/in/hirushan-rajapaksha-432023332" target="_blank" rel="noopener noreferrer"><img src="profile/cards/social-linkedin.svg" width="24%" alt="LinkedIn — Hirushan Rajapaksha" /></a>
+  <a href="https://hirushanrajapaksha.dev/" target="_blank" rel="noopener noreferrer"><img src="profile/cards/social-portfolio.svg" width="24%" alt="Portfolio — hirushanrajapaksha.dev" /></a>
+  <a href="mailto:hirushanpramuditha36@gmail.com"><img src="profile/cards/social-email.svg" width="24%" alt="Email — hirushanpramuditha36@gmail.com" /></a>
+</p>
 
-<h3 align="left">Connect with me:<img src='https://raw.githubusercontent.com/ShahriarShafin/ShahriarShafin/main/Assets/handshake.gif' width="100px"> </h3>
-<p align="left">
-<a href="https://linkedin.com/in/hirushan-rajapaksha-432023332" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg" alt="hirushan-rajapaksha-432023332" height="30" width="40" /></a>
-<a href="https://fb.com/hirushan.rajapaksha.58" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/facebook.svg" alt="hirushan.rajapaksha.58" height="30" width="40" /></a>
-<a href="https://instagram.com/hirushan_rajapaksha" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/instagram.svg" alt="hirushan_rajapaksha" height="30" width="40" /></a>
-</p> <br>
+# GitHub Stats
 
-<h1>GitHub Stats 📊</h1>
- 
-![Hirushan's github stats](https://github-readme-stats.vercel.app/api?username=HIRUSHAN0831&show_icons=true&theme=dracula) 
-[![GitHub Streak](https://github-readme-streak-stats.herokuapp.com/?user=HIRUSHAN0831&theme=dracula)](https://git.io/streak-stats) 
+<p align="center">
+  <img src="profile/cards/stats.svg" width="49%" alt="GitHub Statistics" />
+  <img src="profile/cards/languages.svg" width="49%" alt="Most Used Languages" />
+</p>
 
+<p align="center">
+  <img src="profile/cards/streak.svg" width="100%" alt="GitHub Contribution Streak" />
+</p>
+
+## GitHub Contributions
+
+<p align="center">
+  <img src="profile/cards/contrib-tetris.svg" width="100%" alt="GitHub Contribution Tetris" />
+</p>
+
+<p align="center">
+  <img src="profile/cards/contrib-activity.svg" width="100%" alt="GitHub Contribution Activity" />
+</p>
+
+<p align="center">
+  <img src="profile/cards/footer.svg" width="100%" alt="Thanks for stopping by — let's build something secure." />
+</p>
