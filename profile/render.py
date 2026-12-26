@@ -582,18 +582,31 @@ def fetch_github_data() -> dict[str, Any]:
             if isinstance(repos, list):
                 own_repos = [r for r in repos if not r.get("fork")]
                 sample["stats"]["stars"] = sum(int(r.get("stargazers_count", 0)) for r in own_repos)
-                lang_counts: dict[str, int] = {}
+                lang_bytes: dict[str, int] = {}
                 for r in own_repos:
-                    lg = r.get("language")
-                    if lg:
-                        lang_counts[lg] = lang_counts.get(lg, 0) + max(1, int(r.get("size", 1)))
-                if lang_counts:
-                    top = sorted(lang_counts.items(), key=lambda kv: kv[1], reverse=True)[:6]
+                    lurl = r.get("languages_url")
+                    if not lurl:
+                        continue
+                    try:
+                        lmap = _http_json(
+                            lurl,
+                            headers={"User-Agent": f"{USERNAME}-profile-renderer", "Accept": "application/vnd.github+json"},
+                            timeout=6,
+                        )
+                        if isinstance(lmap, dict):
+                            for lg, sz in lmap.items():
+                                lang_bytes[lg] = lang_bytes.get(lg, 0) + int(sz)
+                    except Exception:
+                        lg = r.get("language")
+                        if lg:
+                            lang_bytes[lg] = lang_bytes.get(lg, 0) + 1
+                if lang_bytes:
+                    top = sorted(lang_bytes.items(), key=lambda kv: kv[1], reverse=True)[:6]
                     tot = sum(v for _, v in top) or 1
                     sample["languages"] = [
                         {
                             "name": k,
-                            "bytes": v * 1024,
+                            "bytes": v,
                             "pct": (v / tot) * 100.0,
                             "color": LANG_COLORS.get(k, INTEL_BLUE),
                         }
@@ -1188,187 +1201,222 @@ def render_header(
 
 
 # ---------------------------------------------------------------------------
-# 2. About Me Animated Chat Card (1280 x 580)
+# 2. About Me — Kali Linux Terminal UI (1280 x 564)
 # ---------------------------------------------------------------------------
-def render_about(fonts: FontManager) -> str:
-    W, H = 1280, 536
+def render_about(fonts: FontManager, icons: dict[str, dict[str, str]]) -> str:
+    W, H = 1280, 564
     tr = CardCharTracker()
+    kali_ic = icons["kalilinux"]
 
-    header_name = tr.add(PROFILE["name"], "Bricolage Grotesque", 700)
+    win_title = tr.add("hirushan@kali: ~/about-me — zsh", "Fragment Mono", 400)
     status_txt = tr.add("online · usually replies in a commit", "Fragment Mono", 400)
-    channel_txt = tr.add("CHANNEL // SECURE-BRIEFING", "Fragment Mono", 400)
-    channel_w = fonts.measure(channel_txt, "Fragment Mono", 400, 11.5)
+    status_w = fonts.measure(status_txt, "Fragment Mono", 400, 11.5)
 
-    messages = [
-        ("q", "Who are you?"),
-        ("a", "I'm Hirushan Rajapaksha, a Computer Science undergraduate at the University of Kelaniya, specializing in Cybersecurity."),
-        ("q", "What are you passionate about?"),
-        ("a", "Cybersecurity, ethical hacking, CTF competitions and full-stack development."),
-        ("q", "What technologies do you work with?"),
-        ("a", "Python, C, C#, JavaScript and the MERN stack."),
-        ("q", "What's your goal?"),
-        ("a", "To become a skilled cybersecurity professional and build secure, innovative software solutions."),
+    # Register Kali prompt strings
+    p_user = tr.add("(hirushan@kali)", "Fragment Mono", 400)
+    p_path = tr.add("[~/about-me]", "Fragment Mono", 400)
+    p_dollar = tr.add("$", "Fragment Mono", 400)
+    p_user_w = fonts.measure(p_user, "Fragment Mono", 400, 13.5)
+
+    entries = [
+        (
+            "cat whoami.txt",
+            "# Who are you?",
+            "I'm Hirushan Rajapaksha, a Computer Science undergraduate at the University of Kelaniya, specializing in Cybersecurity.",
+        ),
+        (
+            "cat passions.log",
+            "# What are you passionate about?",
+            "Cybersecurity, ethical hacking, CTF competitions and full-stack development.",
+        ),
+        (
+            "./stack --list",
+            "# What technologies do you work with?",
+            "Python, C, C#, JavaScript and the MERN stack.",
+        ),
+        (
+            "cat mission.cfg",
+            "# What's your goal?",
+            "To become a skilled cybersecurity professional and build secure, innovative software solutions.",
+        ),
     ]
 
-    # Measure & lay out all 8 bubbles with exact hmtx widths
-    pad_x = 18.0
-    pad_y = 11.0
-    line_h = 21.0
-    font_size = 15.0
-    max_bubble_text_w = 680.0
-    left_x = 46.0
-    right_edge = W - 46.0
-
+    # Pre-measure and wrap each terminal block
+    left_x = 40.0
+    max_out_w = W - 120.0
     laid_out = []
-    cur_y = 92.0
-    for side, raw_text in messages:
-        tr.add(raw_text, "Bricolage Grotesque", 500)
-        lines = fonts.wrap_text(raw_text, "Bricolage Grotesque", 500, font_size, max_bubble_text_w)
-        text_w = max(fonts.measure(ln, "Bricolage Grotesque", 500, font_size) for ln in lines)
-        bw = text_w + pad_x * 2
-        bh = len(lines) * line_h + pad_y * 2 - 4.0
-        bx = left_x if side == "q" else right_edge - bw
-        laid_out.append({"side": side, "lines": lines, "x": bx, "y": cur_y, "w": bw, "h": bh})
-        cur_y += bh + 12.0
+    cur_y = 84.0
 
-    # 22-second loop timing: 8 bubbles appear sequentially, each preceded by a 3-dot typing indicator
+    for cmd, comment, answer in entries:
+        tr.add(cmd, "Fragment Mono", 400)
+        tr.add(comment, "Fragment Mono", 400)
+        tr.add(answer, "Bricolage Grotesque", 500)
+        cmd_w = fonts.measure(cmd, "Fragment Mono", 400, 14.0)
+        out_lines = fonts.wrap_text(answer, "Bricolage Grotesque", 500, 15.5, max_out_w)
+        block_h = 46.0 + len(out_lines) * 22.0 + 18.0
+        laid_out.append(
+            {
+                "cmd": cmd,
+                "cmd_w": cmd_w,
+                "comment": comment,
+                "lines": out_lines,
+                "y": cur_y,
+                "h": block_h,
+            }
+        )
+        cur_y += block_h + 14.0
+
+    # 22-second loop timing: 4 command+output blocks appear sequentially with typing indicator
     loop_s = 22.0
-    slot = 2.05  # 8 * 2.05 = 16.4s, hold until 20.5s, fade out 20.5..21.5s
+    slot = 4.2  # 4 * 4.2 = 16.8s, hold until 20.5s, reset 21.5..22s
     css_parts = [
-        "@keyframes dotBounce { 0%, 80%, 100% { transform: translateY(0px); opacity: 0.35; } 40% { transform: translateY(-4px); opacity: 1; } }",
-        ".t-dot-1 { animation: " + ("none" if STATIC_MODE else "dotBounce 0.9s ease-in-out infinite 0s") + "; }",
-        ".t-dot-2 { animation: " + ("none" if STATIC_MODE else "dotBounce 0.9s ease-in-out infinite 0.16s") + "; }",
-        ".t-dot-3 { animation: " + ("none" if STATIC_MODE else "dotBounce 0.9s ease-in-out infinite 0.32s") + "; }",
+        "@keyframes dotPulse { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }",
+        ".k-d1 { animation: " + ("none" if STATIC_MODE else "dotPulse 0.9s ease-in-out infinite 0s") + "; }",
+        ".k-d2 { animation: " + ("none" if STATIC_MODE else "dotPulse 0.9s ease-in-out infinite 0.18s") + "; }",
+        ".k-d3 { animation: " + ("none" if STATIC_MODE else "dotPulse 0.9s ease-in-out infinite 0.36s") + "; }",
+        "@keyframes termBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.12; } }",
+        ".k-cursor { animation: " + ("none" if STATIC_MODE else "termBlink 0.85s steps(2, start) infinite") + "; }",
         "@keyframes onlineBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }",
         ".online-dot { animation: " + ("none" if STATIC_MODE else "onlineBlink 2.2s ease-in-out infinite") + "; }",
     ]
 
-    bubbles_svg = []
-    for i, m in enumerate(laid_out):
-        t_typing_start = i * slot
-        t_show = t_typing_start + 0.95
-        p_t0 = (t_typing_start / loop_s) * 100.0
-        p_t1 = ((t_typing_start + 0.15) / loop_s) * 100.0
-        p_t2 = ((t_show - 0.10) / loop_s) * 100.0
-        p_t3 = (t_show / loop_s) * 100.0
-
-        p_b0 = (t_show / loop_s) * 100.0
-        p_b1 = ((t_show + 0.35) / loop_s) * 100.0
+    blocks_svg = []
+    for i, b in enumerate(laid_out):
+        y = b["y"]
+        t0 = i * slot
+        t_cmd_show = t0 + 0.15
+        t_out_start = t0 + 1.35
+        t_out_show = t_out_start + 0.35
+        p_c0 = (t0 / loop_s) * 100.0
+        p_c1 = (t_cmd_show / loop_s) * 100.0
+        p_t1 = ((t_out_start - 0.12) / loop_s) * 100.0
+        p_o0 = (t_out_start / loop_s) * 100.0
+        p_o1 = (t_out_show / loop_s) * 100.0
         p_hold = (20.4 / loop_s) * 100.0
-        p_out = (21.5 / loop_s) * 100.0
+        p_end = (21.5 / loop_s) * 100.0
 
         if not STATIC_MODE:
             css_parts.append(
-                f"@keyframes typ{i} {{\n"
-                f"  0%, {p_t0:.2f}% {{ opacity: 0; }}\n"
-                f"  {p_t1:.2f}%, {p_t2:.2f}% {{ opacity: 1; }}\n"
-                f"  {p_t3:.2f}%, 100% {{ opacity: 0; }}\n"
+                f"@keyframes kCmd{i} {{\n"
+                f"  0%, {p_c0:.2f}% {{ opacity: 0; transform: translateY(4px); }}\n"
+                f"  {p_c1:.2f}%, {p_hold:.2f}% {{ opacity: 1; transform: translateY(0px); }}\n"
+                f"  {p_end:.2f}%, 100% {{ opacity: 0; }}\n"
                 f"}}\n"
-                f"@keyframes bub{i} {{\n"
-                f"  0%, {p_b0:.2f}% {{ opacity: 0; transform: translateY(8px); }}\n"
-                f"  {p_b1:.2f}%, {p_hold:.2f}% {{ opacity: 1; transform: translateY(0px); }}\n"
-                f"  {p_out:.2f}%, 100% {{ opacity: 0; transform: translateY(-4px); }}\n"
+                f"@keyframes kLoad{i} {{\n"
+                f"  0%, {p_c1:.2f}% {{ opacity: 0; }}\n"
+                f"  {p_c1 + 0.4:.2f}%, {p_t1:.2f}% {{ opacity: 1; }}\n"
+                f"  {p_o0:.2f}%, 100% {{ opacity: 0; }}\n"
                 f"}}\n"
-                f".typ-{i} {{ animation: typ{i} {loop_s:.1f}s linear infinite; opacity: 0; }}\n"
-                f".bub-{i} {{ animation: bub{i} {loop_s:.1f}s ease-out infinite; opacity: 0; }}\n"
+                f"@keyframes kOut{i} {{\n"
+                f"  0%, {p_o0:.2f}% {{ opacity: 0; transform: translateY(5px); }}\n"
+                f"  {p_o1:.2f}%, {p_hold:.2f}% {{ opacity: 1; transform: translateY(0px); }}\n"
+                f"  {p_end:.2f}%, 100% {{ opacity: 0; }}\n"
+                f"}}\n"
+                f".k-cmd-{i} {{ animation: kCmd{i} {loop_s:.1f}s ease-out infinite; opacity: 0; }}\n"
+                f".k-load-{i} {{ animation: kLoad{i} {loop_s:.1f}s linear infinite; opacity: 0; }}\n"
+                f".k-out-{i} {{ animation: kOut{i} {loop_s:.1f}s ease-out infinite; opacity: 0; }}\n"
             )
 
-        is_q = m["side"] == "q"
-        fill = "#161E27" if is_q else "#0F291E"
-        stroke = "#2B3945" if is_q else "#269E5E"
-        txt_col = TEXT_PRIMARY if is_q else "#E9FFF4"
+        cmd_cls = "" if STATIC_MODE else f' class="k-cmd-{i}"'
+        out_cls = "" if STATIC_MODE else f' class="k-out-{i}"'
 
-        # Typing indicator pill
-        tx = left_x if is_q else right_edge - 66.0
-        ty = m["y"] + (m["h"] - 32.0) / 2.0
+        # Output lines inside subtle emerald-accented terminal output block
+        out_h = len(b["lines"]) * 22.0 + 16.0
+        out_y = y + 40.0
+        line_tags = []
+        for li, ln in enumerate(b["lines"]):
+            line_tags.append(
+                f'<text x="{left_x + 28:.1f}" y="{out_y + 21 + li * 22:.1f}" '
+                f'font-family="Bricolage Grotesque" font-weight="500" font-size="15.5" fill="{TEXT_PRIMARY}">{esc(ln)}</text>'
+            )
+
+        loader_svg = ""
         if not STATIC_MODE:
-            dot_col = TEXT_MUTED if is_q else CYBER_GREEN
-            bubbles_svg.append(
-                f'<g class="typ-{i}" transform="translate({tx:.1f},{ty:.1f})">\n'
-                f'  <rect width="66" height="32" rx="16" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>\n'
-                f'  <circle class="t-dot-1" cx="21" cy="16" r="3.4" fill="{dot_col}"/>\n'
-                f'  <circle class="t-dot-2" cx="33" cy="16" r="3.4" fill="{dot_col}"/>\n'
-                f'  <circle class="t-dot-3" cx="45" cy="16" r="3.4" fill="{dot_col}"/>\n'
+            loader_svg = (
+                f'<g class="k-load-{i}" transform="translate({left_x + 28:.1f}, {out_y + 12:.1f})">\n'
+                f'  <circle class="k-d1" cx="4" cy="4" r="3" fill="{CYBER_GREEN}"/>\n'
+                f'  <circle class="k-d2" cx="16" cy="4" r="3" fill="{CYBER_GREEN}"/>\n'
+                f'  <circle class="k-d3" cx="28" cy="4" r="3" fill="{CYBER_GREEN}"/>\n'
                 f'</g>'
             )
 
-        # Bubble text lines
-        t_lines = []
-        for li, ln in enumerate(m["lines"]):
-            ly = m["y"] + pad_y + 13.5 + li * line_h
-            t_lines.append(
-                f'<text x="{m["x"] + pad_x:.1f}" y="{ly:.1f}" font-family="Bricolage Grotesque" '
-                f'font-weight="500" font-size="{font_size:.1f}" fill="{txt_col}">{esc(ln)}</text>'
-            )
-
-        b_class = "" if STATIC_MODE else f' class="bub-{i}"'
-        accent_bar = (
-            ""
-            if is_q
-            else f'<rect x="{m["x"] + m["w"] - 4:.1f}" y="{m["y"] + 8:.1f}" width="3" height="{m["h"] - 16:.1f}" rx="1.5" fill="{CYBER_GREEN}" opacity="0.8"/>'
-        )
-        bubbles_svg.append(
-            f'<g{b_class}>\n'
-            f'  <rect x="{m["x"]:.1f}" y="{m["y"]:.1f}" width="{m["w"]:.1f}" height="{m["h"]:.1f}" '
-            f'rx="14" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>\n'
-            f'  {accent_bar}\n'
-            f'  {"".join(t_lines)}\n'
+        # Authentic Kali 2-line zsh prompt connector + command + output
+        blocks_svg.append(
+            f'<g>\n'
+            f'  <g{cmd_cls}>\n'
+            f'    <!-- Kali 2-line zsh prompt bracket -->\n'
+            f'    <path d="M {left_x + 14:.1f} {y + 6:.1f} L {left_x:.1f} {y + 6:.1f} L {left_x:.1f} {y + 27:.1f} L {left_x + 12:.1f} {y + 27:.1f}" fill="none" stroke="{INTEL_BLUE}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n'
+            f'    <text x="{left_x + 18:.1f}" y="{y + 10:.1f}" font-family="Fragment Mono" font-size="13.5">\n'
+            f'      <tspan fill="{CYBER_GREEN}">{esc(p_user)}</tspan><tspan fill="{INTEL_BLUE}">-</tspan><tspan fill="{TEXT_PRIMARY}">{esc(p_path)}</tspan>\n'
+            f'    </text>\n'
+            f'    <text x="{left_x + 18:.1f}" y="{y + 31:.1f}" font-family="Fragment Mono" font-size="14">\n'
+            f'      <tspan fill="{INTEL_BLUE}">{esc(p_dollar)} </tspan><tspan fill="{TEXT_PRIMARY}">{esc(b["cmd"])}</tspan>\n'
+            f'    </text>\n'
+            f'    <text x="{left_x + 42 + b["cmd_w"]:.1f}" y="{y + 31:.1f}" font-family="Fragment Mono" font-size="13" fill="{TEXT_MUTED}">{esc(b["comment"])}</text>\n'
+            f'  </g>\n'
+            f'  {loader_svg}\n'
+            f'  <g{out_cls}>\n'
+            f'    <rect x="{left_x + 14:.1f}" y="{out_y:.1f}" width="{W - 96:.1f}" height="{out_h:.1f}" rx="8" fill="#0A1419" stroke="#1E3038" stroke-width="1"/>\n'
+            f'    <rect x="{left_x + 14:.1f}" y="{out_y:.1f}" width="3.5" height="{out_h:.1f}" rx="1.75" fill="{CYBER_GREEN}" opacity="0.85"/>\n'
+            f'    {"".join(line_tags)}\n'
+            f'  </g>\n'
             f'</g>'
         )
 
-    defs = f"""
-  <clipPath id="miniAvClip">
-    <circle cx="52" cy="40" r="20"/>
-  </clipPath>
-  <radialGradient id="abtEmbBg" cx="50%" cy="42%" r="60%">
-    <stop offset="0%" stop-color="#122B24"/>
-    <stop offset="65%" stop-color="#0B161C"/>
-    <stop offset="100%" stop-color="#070B0F"/>
-  </radialGradient>
-  <linearGradient id="abtEmbShieldFill" x1="0%" y1="0%" x2="100%" y2="100%">
-    <stop offset="0%" stop-color="#172A2E"/>
-    <stop offset="55%" stop-color="#0D191D"/>
-    <stop offset="100%" stop-color="#091116"/>
-  </linearGradient>
-  <linearGradient id="abtEmbShieldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-    <stop offset="0%" stop-color="#9AFFBD"/>
-    <stop offset="45%" stop-color="{CYBER_GREEN}"/>
-    <stop offset="100%" stop-color="{METALLIC_SILVER}"/>
-  </linearGradient>
-  <linearGradient id="abtEmbGreenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-    <stop offset="0%" stop-color="#9AFFBD"/>
-    <stop offset="55%" stop-color="{CYBER_GREEN}"/>
-    <stop offset="100%" stop-color="#269E5E"/>
-  </linearGradient>
-"""
-    body = f"""
-  <!-- Top Chat Header Bar -->
-  <rect x="1" y="1" width="{W - 2}" height="74" fill="#0B1016"/>
-  <line x1="1" y1="75" x2="{W - 1}" y2="75" stroke="{CARD_BORDER}" stroke-width="1.2"/>
+    # Bottom idle Kali prompt with blinking block cursor
+    idle_y = cur_y + 2.0
+    idle_cls = "" if STATIC_MODE else ' class="k-cmd-3"'
 
-  <!-- Mini SOC Cyber Emblem + Online Indicator -->
-  <g clip-path="url(#miniAvClip)">
-    <g transform="translate(52, 40)">
-      {cyber_emblem_svg(scale=0.20, id_prefix="abtEmb")}
+    body = f"""
+  <!-- Kali Linux Terminal Window Titlebar -->
+  <rect x="1" y="1" width="{W - 2}" height="52" fill="#0B1118"/>
+  <line x1="1" y1="53" x2="{W - 1}" y2="53" stroke="{CARD_BORDER}" stroke-width="1.2"/>
+
+  <!-- Kali Linux Dragon Icon + Window Title -->
+  <g transform="translate(26, 14)">
+    <rect width="26" height="26" rx="6" fill="#0E1D2B" stroke="{INTEL_BLUE}" stroke-opacity="0.45" stroke-width="1"/>
+    <g transform="translate(4, 4) scale(0.75)">
+      <path d="{kali_ic["path"]}" fill="{INTEL_BLUE}"/>
     </g>
   </g>
-  <circle cx="52" cy="40" r="20" fill="none" stroke="{CYBER_GREEN}" stroke-opacity="0.6" stroke-width="1.4"/>
-  <circle cx="66" cy="54" r="6" fill="#0B1016"/>
-  <circle class="online-dot" cx="66" cy="54" r="4.2" fill="{CYBER_GREEN}"/>
+  <text x="64" y="32" font-family="Fragment Mono" font-size="13.5" fill="{TEXT_PRIMARY}">{esc(win_title)}</text>
 
-  <text x="86" y="36" font-family="Bricolage Grotesque" font-weight="700" font-size="18" fill="{TEXT_PRIMARY}">{esc(header_name)}</text>
-  <text x="86" y="56" font-family="Fragment Mono" font-size="12.5" fill="{CYBER_GREEN}">{esc(status_txt)}</text>
-
-  <!-- Right Channel Tag -->
-  <g transform="translate({W - 36 - channel_w - 22:.1f}, 27)">
-    <rect width="{channel_w + 22:.1f}" height="26" rx="13" fill="#0E1820" stroke="{CARD_BORDER}" stroke-width="1"/>
-    <text x="11" y="17" font-family="Fragment Mono" font-size="11.5" fill="{TEXT_MUTED}">{esc(channel_txt)}</text>
+  <!-- Right Online Status Pill + Kali Window Controls -->
+  <g transform="translate({W - 140 - status_w - 30:.1f}, 14)">
+    <rect width="{status_w + 30:.1f}" height="26" rx="13" fill="#0D1F18" stroke="{CYBER_GREEN}" stroke-opacity="0.45" stroke-width="1"/>
+    <circle class="online-dot" cx="13" cy="13" r="3.8" fill="{CYBER_GREEN}"/>
+    <text x="23" y="17" font-family="Fragment Mono" font-size="11.5" fill="{CYBER_GREEN}">{esc(status_txt)}</text>
   </g>
 
-  <!-- Conversation Stream -->
-  {"".join(bubbles_svg)}
+  <!-- Minimize / Maximize / Close Window Controls -->
+  <g transform="translate({W - 108}, 27)">
+    <circle cx="0" cy="0" r="9.5" fill="#161E27" stroke="{CARD_BORDER}" stroke-width="1"/>
+    <line x1="-4" y1="0" x2="4" y2="0" stroke="{TEXT_MUTED}" stroke-width="1.4" stroke-linecap="round"/>
+
+    <circle cx="28" cy="0" r="9.5" fill="#161E27" stroke="{CARD_BORDER}" stroke-width="1"/>
+    <rect x="-3.8" y="-3.8" width="7.6" height="7.6" rx="1" fill="none" stroke="{TEXT_MUTED}" stroke-width="1.3" transform="translate(28, 0)"/>
+
+    <circle cx="56" cy="0" r="9.5" fill="#2A1619" stroke="{THREAT_RED}" stroke-opacity="0.55" stroke-width="1"/>
+    <g transform="translate(56, 0)" stroke="{THREAT_RED}" stroke-width="1.4" stroke-linecap="round">
+      <line x1="-3.5" y1="-3.5" x2="3.5" y2="3.5"/>
+      <line x1="3.5" y1="-3.5" x2="-3.5" y2="3.5"/>
+    </g>
+  </g>
+
+  <!-- Terminal Session Output -->
+  {"".join(blocks_svg)}
+
+  <!-- Idle Bottom Kali Prompt + Blinking Green Cursor -->
+  <g{idle_cls}>
+    <path d="M {left_x + 14:.1f} {idle_y + 6:.1f} L {left_x:.1f} {idle_y + 6:.1f} L {left_x:.1f} {idle_y + 27:.1f} L {left_x + 12:.1f} {idle_y + 27:.1f}" fill="none" stroke="{INTEL_BLUE}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="{left_x + 18:.1f}" y="{idle_y + 10:.1f}" font-family="Fragment Mono" font-size="13.5">
+      <tspan fill="{CYBER_GREEN}">{esc(p_user)}</tspan><tspan fill="{INTEL_BLUE}">-</tspan><tspan fill="{TEXT_PRIMARY}">{esc(p_path)}</tspan>
+    </text>
+    <text x="{left_x + 18:.1f}" y="{idle_y + 31:.1f}" font-family="Fragment Mono" font-size="14" fill="{INTEL_BLUE}">{esc(p_dollar)}</text>
+    <rect class="k-cursor" x="{left_x + 34:.1f}" y="{idle_y + 18:.1f}" width="9.5" height="17" rx="1.5" fill="{CYBER_GREEN}"/>
+  </g>
 """
-    return svg_shell(W, H, "\n".join(css_parts), defs, body, fonts, tr, "About Me - Hirushan Rajapaksha")
+    return svg_shell(W, H, "\n".join(css_parts), "", body, fonts, tr, "About Me - Kali Linux Terminal")
 
 
 # ---------------------------------------------------------------------------
@@ -2369,7 +2417,7 @@ def render_contrib_tetris(fonts: FontManager, data: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 6b. Contribution Activity — Last 60 Days 3D Telemetry Ribbon (1280 x 360)
+# 6b. Contribution Activity — Last 365 Days 3D Telemetry Ribbon (1280 x 360)
 # ---------------------------------------------------------------------------
 def _lerp_color(c1: str, c2: str, t: float) -> str:
     t = max(0.0, min(1.0, t))
@@ -2382,15 +2430,15 @@ def render_contrib_activity(fonts: FontManager, data: dict[str, Any]) -> str:
     W, H = 1280, 360
     tr = CardCharTracker()
 
-    days60 = data["days"][-60:]
-    if not days60:
-        days60 = [{"date": dt.date.today().isoformat(), "count": 0}]
-    max_c = max(1, max(d["count"] for d in days60))
-    peak_idx = max(range(len(days60)), key=lambda i: days60[i]["count"])
-    peak_day = days60[peak_idx]
+    days365 = data["days"][-365:]
+    if not days365:
+        days365 = [{"date": dt.date.today().isoformat(), "count": 0}]
+    max_c = max(1, max(d["count"] for d in days365))
+    peak_idx = max(range(len(days365)), key=lambda i: days365[i]["count"])
+    peak_day = days365[peak_idx]
 
     title = tr.add("CONTRIBUTION ACTIVITY", "Bricolage Grotesque", 700)
-    sub = tr.add(f"SOC TELEMETRY RIBBON // LAST {len(days60)} DAYS", "Fragment Mono", 400)
+    sub = tr.add(f"SOC TELEMETRY RIBBON // LAST {len(days365)} DAYS", "Fragment Mono", 400)
     peak_lbl = tr.add(f"PEAK SIGNAL: {peak_day['count']} ON {fmt_month_day(peak_day['date']).upper()}", "Fragment Mono", 400)
     peak_lbl_w = fonts.measure(peak_lbl, "Fragment Mono", 400, 11.5) + 22.0
 
@@ -2401,12 +2449,12 @@ def render_contrib_activity(fonts: FontManager, data: dict[str, Any]) -> str:
     max_h = 158.0
     ext_dx = 26.0
     ext_dy = -22.0
-    n = len(days60)
+    n = len(days365)
     dx_step = (x1 - x0) / max(1, n - 1)
 
     front_pts = []
     back_pts = []
-    for i, d in enumerate(days60):
+    for i, d in enumerate(days365):
         px = x0 + i * dx_step
         ratio = d["count"] / max_c
         h = 6.0 + ratio * max_h
@@ -2435,7 +2483,7 @@ def render_contrib_activity(fonts: FontManager, data: dict[str, Any]) -> str:
         avg_r = (p0[2] + p1[2]) * 0.5
         roof_col = _lerp_color(CYBER_GREEN, WARN_AMBER, avg_r ** 1.15)
         pts = f"{p0[0]:.1f},{p0[1]:.1f} {p1[0]:.1f},{p1[1]:.1f} {b1[0]:.1f},{b1[1]:.1f} {b0[0]:.1f},{b0[1]:.1f}"
-        roof_quads.append(f'<polygon points="{pts}" fill="{roof_col}" fill-opacity="0.88" stroke="{roof_col}" stroke-width="0.5"/>')
+        roof_quads.append(f'<polygon points="{pts}" fill="{roof_col}" fill-opacity="0.88" stroke="{roof_col}" stroke-width="0.35"/>')
 
     # Front face path & ridge path for animateMotion
     ridge_path = "M " + " L ".join(f"{p[0]:.1f} {p[1]:.1f}" for p in front_pts)
@@ -2445,15 +2493,15 @@ def render_contrib_activity(fonts: FontManager, data: dict[str, Any]) -> str:
     pk_x, pk_y, _ = front_pts[peak_idx]
     pk_box_x = max(54.0, min(W - 44.0 - peak_lbl_w, pk_x - peak_lbl_w / 2.0))
 
-    # Date ticks along floor
+    # 7 evenly spaced date ticks across the 365-day floor
     date_ticks = []
-    for idx in [0, 15, 30, 45, n - 1]:
-        if idx < n:
-            lbl = tr.add(fmt_month_day(days60[idx]["date"]), "Fragment Mono", 400)
-            tx = front_pts[idx][0]
-            date_ticks.append(
-                f'<text x="{tx:.1f}" y="{base_y + 38:.1f}" text-anchor="middle" font-family="Fragment Mono" font-size="11" fill="{TEXT_MUTED}">{esc(lbl)}</text>'
-            )
+    tick_indices = sorted({int(round(i * (n - 1) / 6.0)) for i in range(7)}) if n > 1 else [0]
+    for idx in tick_indices:
+        lbl = tr.add(fmt_month_day(days365[idx]["date"]), "Fragment Mono", 400)
+        tx = front_pts[idx][0]
+        date_ticks.append(
+            f'<text x="{tx:.1f}" y="{base_y + 38:.1f}" text-anchor="middle" font-family="Fragment Mono" font-size="11" fill="{TEXT_MUTED}">{esc(lbl)}</text>'
+        )
 
     css = f"""
 @keyframes ribbonRise {{
@@ -2604,7 +2652,7 @@ def main() -> None:
 
     outputs: dict[str, str] = {
         "header.svg": render_header(fonts, icons, data, avatar_img),
-        "about.svg": render_about(fonts),
+        "about.svg": render_about(fonts, icons),
         "tech-stack.svg": render_tech_stack(fonts, icons),
         "social-github.svg": render_social_button(fonts, icons, "github", "GitHub", "HIRUSHAN0831", 0.0),
         "social-linkedin.svg": render_social_button(fonts, icons, "linkedin", "LinkedIn", "hirushan-rajapaksha", 1.2),
