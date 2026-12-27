@@ -20,6 +20,7 @@ import json
 import math
 import os
 import random
+import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -102,6 +103,7 @@ PROFILE = {
         "Cybersecurity Enthusiast",
         "MERN Stack Developer",
         "CTF Enthusiast",
+        "Graphic Designer",
     ],
 }
 
@@ -313,6 +315,23 @@ def _http_json(url: str, headers: dict[str, str], payload: dict | None = None, t
         return json.loads(resp.read().decode("utf-8"))
 
 
+def fetch_profile_views(username: str) -> int | None:
+    """Fetch live profile view count from Komarev ghpvc badge SVG."""
+    try:
+        req = urllib.request.Request(
+            f"https://komarev.com/ghpvc/?username={username}",
+            headers={"User-Agent": f"{username}-profile-renderer"},
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            svg_text = resp.read().decode("utf-8", errors="ignore")
+        matches = re.findall(r"<text[^>]*>\s*([0-9][0-9,]*)\s*</text>", svg_text)
+        if matches:
+            return int(matches[-1].replace(",", ""))
+    except Exception:
+        pass
+    return None
+
+
 def compute_streaks(days: list[dict[str, Any]]) -> dict[str, Any]:
     if not days:
         return {
@@ -454,6 +473,7 @@ def build_sample_data() -> dict[str, Any]:
         "followers": 34,
         "contributed_to": 9,
         "yearly_contributions": streaks["total"],
+        "profile_views": 871,
         "account_age_years": 2.4,
     }
     rank, rank_score = compute_rank(stats)
@@ -537,6 +557,7 @@ def fetch_github_data() -> dict[str, Any]:
                 issues = max(int(user["issues"]["totalCount"]), int(cc["totalIssueContributions"]))
                 streaks = compute_streaks(flat_days)
 
+                profile_views = fetch_profile_views(USERNAME)
                 stats = {
                     "commits": commits,
                     "prs": prs,
@@ -546,6 +567,7 @@ def fetch_github_data() -> dict[str, Any]:
                     "followers": int(user["followers"]["totalCount"]),
                     "contributed_to": int(user["repositoriesContributedTo"]["totalCount"]),
                     "yearly_contributions": int(cal["totalContributions"]),
+                    "profile_views": profile_views if profile_views is not None else 871,
                     "account_age_years": round(age_years, 1),
                 }
                 rank, rank_score = compute_rank(stats)
@@ -616,6 +638,9 @@ def fetch_github_data() -> dict[str, Any]:
             sample["data_label"] = "PARTIAL SAMPLE · SET GITHUB_TOKEN"
     except Exception:
         pass
+    pv = fetch_profile_views(USERNAME)
+    if pv is not None:
+        sample["stats"]["profile_views"] = pv
     return sample
 
 
@@ -1007,13 +1032,17 @@ def render_header(
             f'<rect x="{rx + w0 + 6:.1f}" y="203" width="10" height="21" rx="2" fill="{CYBER_GREEN}"/>'
         )
     else:
+        n_roles = max(1, len(roles))
+        slot_p = 100.0 / n_roles
+        tw_dur = n_roles * 3.5
         for i, (rtxt, rw) in enumerate(zip(roles, role_widths)):
-            start_p = i * 25.0
-            in_p = start_p + 1.0
-            typed_p = start_p + 9.0
-            hold_p = start_p + 20.0
-            erase_p = start_p + 23.5
-            end_p = start_p + 24.5
+            start_p = i * slot_p
+            in_p = start_p + slot_p * 0.04
+            cur_in_p = start_p + slot_p * 0.012
+            typed_p = start_p + slot_p * 0.36
+            hold_p = start_p + slot_p * 0.80
+            erase_p = start_p + slot_p * 0.94
+            end_p = start_p + slot_p * 0.98
             tw_css_parts.append(
                 f"@keyframes twClip{i} {{\n"
                 f"  0%, {start_p:.2f}% {{ width: 0px; }}\n"
@@ -1023,13 +1052,13 @@ def render_header(
                 f"}}\n"
                 f"@keyframes twCur{i} {{\n"
                 f"  0%, {start_p:.2f}% {{ opacity: 0; transform: translateX(0px); }}\n"
-                f"  {start_p + 0.3:.2f}% {{ opacity: 1; transform: translateX(0px); }}\n"
+                f"  {cur_in_p:.2f}% {{ opacity: 1; transform: translateX(0px); }}\n"
                 f"  {typed_p:.2f}%, {hold_p:.2f}% {{ opacity: 1; transform: translateX({rw + 6:.1f}px); }}\n"
                 f"  {erase_p:.2f}% {{ opacity: 1; transform: translateX(0px); }}\n"
                 f"  {end_p:.2f}%, 100% {{ opacity: 0; transform: translateX(0px); }}\n"
                 f"}}\n"
-                f".tw-clip-{i} {{ animation: twClip{i} 14s steps({max(len(rtxt), 10)}, end) infinite; }}\n"
-                f".tw-cur-{i} {{ animation: twCur{i} 14s steps({max(len(rtxt), 10)}, end) infinite; }}\n"
+                f".tw-clip-{i} {{ animation: twClip{i} {tw_dur:.1f}s steps({max(len(rtxt), 10)}, end) infinite; }}\n"
+                f".tw-cur-{i} {{ animation: twCur{i} {tw_dur:.1f}s steps({max(len(rtxt), 10)}, end) infinite; }}\n"
             )
             tw_elements.append(
                 f'<clipPath id="twClipPath{i}"><rect class="tw-clip-{i}" x="{rx:.1f}" y="196" width="0" height="32"/></clipPath>\n'
@@ -1044,32 +1073,126 @@ def render_header(
     cred_line = tr.add("University of Kelaniya  ·  Computer Science (Cybersecurity)  ·  Sri Lanka", "Bricolage Grotesque", 500)
     sub_explore = tr.add("Exploring Cybersecurity, Ethical Hacking & Full-Stack Engineering", "Fragment Mono", 400)
 
-    # Unified sleek 4-metric glass bar (minimal hairline dividers instead of heavy separate boxes)
+    # 4 Individual 3D Machined Cyber Badges (Stars removed)
     st = data["stats"]
     metrics = [
-        ("FOLLOWERS", fmt_num(st["followers"]), INTEL_BLUE),
-        ("STARS", fmt_num(st["stars"]), WARN_AMBER),
-        ("REPOSITORIES", fmt_num(st["repos"]), METALLIC_SILVER),
-        ("YEARLY CONTRIBS", fmt_num(st["yearly_contributions"]), CYBER_GREEN),
+        (
+            "FOLLOWERS",
+            fmt_num(st["followers"]),
+            INTEL_BLUE,
+            "#153257",
+            (
+                f'<circle cx="7.5" cy="5.5" r="2.6" fill="none" stroke="{INTEL_BLUE}" stroke-width="1.4"/>'
+                f'<path d="M 2.5 13.5 C 2.5 10.6 4.7 9.2 7.5 9.2 C 10.3 9.2 12.5 10.6 12.5 13.5" fill="none" stroke="{INTEL_BLUE}" stroke-width="1.4" stroke-linecap="round"/>'
+                f'<circle cx="12.6" cy="6.2" r="1.8" fill="none" stroke="{INTEL_BLUE}" stroke-opacity="0.75" stroke-width="1.2"/>'
+                f'<path d="M 12.8 9.6 C 14.3 9.9 15.4 11.1 15.5 13.1" fill="none" stroke="{INTEL_BLUE}" stroke-opacity="0.75" stroke-width="1.2" stroke-linecap="round"/>'
+            ),
+        ),
+        (
+            "REPOSITORIES",
+            fmt_num(st["repos"]),
+            WARN_AMBER,
+            "#4C3311",
+            (
+                f'<path d="M 3.2 3.2 C 3.2 2.4 3.8 1.8 4.6 1.8 L 12.6 1.8 L 12.6 13.8 L 4.6 13.8 C 3.8 13.8 3.2 13.2 3.2 12.4 Z" fill="none" stroke="{WARN_AMBER}" stroke-width="1.35" stroke-linejoin="round"/>'
+                f'<line x1="3.2" y1="11.0" x2="12.6" y2="11.0" stroke="{WARN_AMBER}" stroke-width="1.2"/>'
+                f'<line x1="6.0" y1="5.0" x2="10.2" y2="5.0" stroke="{WARN_AMBER}" stroke-width="1.2" stroke-linecap="round"/>'
+                f'<line x1="6.0" y1="7.6" x2="9.4" y2="7.6" stroke="{WARN_AMBER}" stroke-opacity="0.75" stroke-width="1.2" stroke-linecap="round"/>'
+            ),
+        ),
+        (
+            "YEARLY CONTRIBS",
+            fmt_num(st["yearly_contributions"]),
+            CYBER_GREEN,
+            "#11452C",
+            (
+                f'<path d="M 1.8 10.2 L 5.0 10.2 L 7.0 4.2 L 9.8 12.2 L 11.8 7.8 L 14.2 7.8" fill="none" stroke="{CYBER_GREEN}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<circle cx="14.2" cy="7.8" r="1.4" fill="#9AFFBD"/>'
+            ),
+        ),
+        (
+            "PROFILE VIEWS",
+            fmt_num(st.get("profile_views", 0)),
+            "#38BDF8",
+            "#103B52",
+            (
+                '<path d="M 1.5 8.0 C 3.4 4.4 5.7 3.2 8.0 3.2 C 10.3 3.2 12.6 4.4 14.5 8.0 C 12.6 11.6 10.3 12.8 8.0 12.8 C 5.7 12.8 3.4 11.6 1.5 8.0 Z" fill="none" stroke="#38BDF8" stroke-width="1.35" stroke-linejoin="round"/>'
+                '<circle cx="8.0" cy="8.0" r="2.2" fill="none" stroke="#38BDF8" stroke-width="1.35"/>'
+                '<circle cx="8.0" cy="8.0" r="0.9" fill="#E0F2FE"/>'
+            ),
+        ),
     ]
     bar_w = 782.0
-    col_w = bar_w / 4.0
-    bar_y = 314.0
+    badge_gap = 14.0
+    badge_w = (bar_w - badge_gap * (len(metrics) - 1)) / len(metrics)  # 185.0px
+    badge_h = 70.0
+    bar_y = 309.0
     metric_cells = []
-    for idx, (lbl, val, col) in enumerate(metrics):
-        mx = rx + idx * col_w
+    badge_defs = []
+    badge_css_parts = []
+    for idx, (lbl, val, col, dark_col, icon_svg) in enumerate(metrics):
+        bx = rx + idx * (badge_w + badge_gap)
         tr.add(lbl, "Fragment Mono", 400)
-        tr.add(val, "Bricolage Grotesque", 700)
-        divider = (
-            f'<line x1="{mx:.1f}" y1="{bar_y + 14:.1f}" x2="{mx:.1f}" y2="{bar_y + 56:.1f}" stroke="{CARD_BORDER}" stroke-width="1"/>'
-            if idx > 0
-            else ""
+        tr.add(val, "Bricolage Grotesque", 800)
+        delay_s = idx * 1.15
+        badge_defs.append(
+            f'  <clipPath id="badgeClip{idx}"><rect x="{bx:.1f}" y="{bar_y:.1f}" width="{badge_w:.1f}" height="{badge_h:.1f}" rx="13"/></clipPath>\n'
+            f'  <linearGradient id="badgeRim{idx}" x1="0%" y1="0%" x2="100%" y2="100%">\n'
+            f'    <stop offset="0%" stop-color="{col}" stop-opacity="0.72"/>\n'
+            f'    <stop offset="45%" stop-color="#334352" stop-opacity="0.85"/>\n'
+            f'    <stop offset="100%" stop-color="{col}" stop-opacity="0.38"/>\n'
+            f'  </linearGradient>\n'
+            f'  <radialGradient id="badgeGlow{idx}" cx="82%" cy="76%" r="65%">\n'
+            f'    <stop offset="0%" stop-color="{col}" stop-opacity="0.16"/>\n'
+            f'    <stop offset="100%" stop-color="{col}" stop-opacity="0"/>\n'
+            f'  </radialGradient>'
+        )
+        if not STATIC_MODE:
+            badge_css_parts.append(
+                f".badge-shine-{idx} {{ animation: badgeShine 7.2s ease-in-out infinite {delay_s:.2f}s; opacity: 0; }}"
+            )
+        shine_el = (
+            ""
+            if STATIC_MODE
+            else (
+                f'    <g transform="translate({bx:.1f}, {bar_y:.1f})">\n'
+                f'      <rect class="badge-shine-{idx}" x="-60" y="-6" width="48" height="{badge_h + 12:.1f}" fill="url(#badgeShineGrad)"/>\n'
+                f'    </g>'
+            )
         )
         metric_cells.append(
-            f'{divider}\n'
-            f'<circle cx="{mx + 22:.1f}" cy="{bar_y + 23:.1f}" r="3" fill="{col}"/>\n'
-            f'<text x="{mx + 32:.1f}" y="{bar_y + 27:.1f}" font-family="Fragment Mono" font-size="10.5" fill="{TEXT_MUTED}" letter-spacing="0.8">{esc(lbl)}</text>\n'
-            f'<text x="{mx + 22:.1f}" y="{bar_y + 55:.1f}" font-family="Bricolage Grotesque" font-weight="700" font-size="24" fill="{TEXT_PRIMARY}">{esc(val)}</text>'
+            f'<g>\n'
+            f'  <!-- Soft Grounded 3D Cast Shadow -->\n'
+            f'  <rect x="{bx + 2:.1f}" y="{bar_y + 9:.1f}" width="{badge_w - 4:.1f}" height="{badge_h:.1f}" rx="14" fill="#000000" opacity="0.52"/>\n'
+            f'  <!-- 3D Extruded Bottom Chassis / Edge Depth -->\n'
+            f'  <rect x="{bx:.1f}" y="{bar_y + 5.5:.1f}" width="{badge_w:.1f}" height="{badge_h:.1f}" rx="13" fill="{dark_col}" stroke="{col}" stroke-opacity="0.35" stroke-width="0.9"/>\n'
+            f'  <!-- Sculpted Metallic Top Face -->\n'
+            f'  <rect x="{bx:.1f}" y="{bar_y:.1f}" width="{badge_w:.1f}" height="{badge_h:.1f}" rx="13" fill="url(#badgeFaceGrad)" stroke="url(#badgeRim{idx})" stroke-width="1.25"/>\n'
+            f'  <g clip-path="url(#badgeClip{idx})">\n'
+            f'    <rect x="{bx:.1f}" y="{bar_y:.1f}" width="{badge_w:.1f}" height="{badge_h:.1f}" fill="url(#badgeGlow{idx})"/>\n'
+            f'    <!-- Subtle Diagonal Glass Specular Reflection -->\n'
+            f'    <polygon points="{bx:.1f},{bar_y:.1f} {bx + badge_w * 0.62:.1f},{bar_y:.1f} {bx + badge_w * 0.36:.1f},{bar_y + badge_h:.1f} {bx:.1f},{bar_y + badge_h:.1f}" fill="#FFFFFF" opacity="0.032"/>\n'
+            f'    <!-- Top Machined Bevel Highlight -->\n'
+            f'    <line x1="{bx + 14:.1f}" y1="{bar_y + 1.2:.1f}" x2="{bx + badge_w - 14:.1f}" y2="{bar_y + 1.2:.1f}" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>\n'
+            f'{shine_el}\n'
+            f'    <!-- Bottom Glowing LED Accent Strip -->\n'
+            f'    <rect x="{bx + 16:.1f}" y="{bar_y + badge_h - 3.2:.1f}" width="42" height="2.4" rx="1.2" fill="{col}" opacity="0.9"/>\n'
+            f'  </g>\n'
+            f'  <!-- Metric Label -->\n'
+            f'  <circle cx="{bx + 16:.1f}" cy="{bar_y + 18.5:.1f}" r="3" fill="{col}"/>\n'
+            f'  <text x="{bx + 25:.1f}" y="{bar_y + 22:.1f}" font-family="Fragment Mono" font-size="9.8" fill="#9AA7B5" letter-spacing="0.6">{esc(lbl)}</text>\n'
+            f'  <!-- 3D Lifted Numeric Value -->\n'
+            f'  <text x="{bx + 16:.1f}" y="{bar_y + 56.5:.1f}" font-family="Bricolage Grotesque" font-weight="800" font-size="27" fill="#04070B" opacity="0.75">{esc(val)}</text>\n'
+            f'  <text x="{bx + 16:.1f}" y="{bar_y + 55:.1f}" font-family="Bricolage Grotesque" font-weight="800" font-size="27" fill="#F0F6FC">{esc(val)}</text>\n'
+            f'  <!-- Recessed 3D Icon Socket -->\n'
+            f'  <g transform="translate({bx + badge_w - 44:.1f}, {bar_y + 30:.1f})">\n'
+            f'    <rect x="0" y="1.5" width="30" height="30" rx="9" fill="#05080C" opacity="0.8"/>\n'
+            f'    <rect x="0" y="0" width="30" height="30" rx="9" fill="url(#badgeIconWell)" stroke="{col}" stroke-opacity="0.4" stroke-width="1"/>\n'
+            f'    <g transform="translate(7, 7)">\n'
+            f'      {icon_svg}\n'
+            f'    </g>\n'
+            f'  </g>\n'
+            f'</g>'
         )
 
     # -----------------------------------------------------------------------
@@ -1116,11 +1239,33 @@ def render_header(
     qa_w = (W - 80.0 - qa_gap_x) / 2.0  # 591px each
     qa_h = 82.0
 
-    qa_loop = 15.6  # snappy 120% cadence
-    qa_slot = 2.65
+    qa_loop = 9.0  # synchronized simultaneous reveal + hold + repeat
+    p_card = (0.27 / qa_loop) * 100.0
+    p_tw0 = (0.15 / qa_loop) * 100.0
+    p_tw = (1.05 / qa_loop) * 100.0
+    p_ans = (1.45 / qa_loop) * 100.0
+    p_hold = (8.00 / qa_loop) * 100.0
+    p_end = (8.65 / qa_loop) * 100.0
+
     qa_css = []
     qa_clips = []
     qa_svgs = []
+
+    if not STATIC_MODE:
+        qa_css.append(
+            f"@keyframes qaCardAll {{\n"
+            f"  0% {{ opacity: 0.28; }}\n"
+            f"  {p_card:.2f}%, {p_hold:.2f}% {{ opacity: 1; }}\n"
+            f"  {p_end:.2f}%, 100% {{ opacity: 0.28; }}\n"
+            f"}}\n"
+            f"@keyframes qaAnsAll {{\n"
+            f"  0%, {p_tw:.2f}% {{ opacity: 0; transform: translateY(4px); }}\n"
+            f"  {p_ans:.2f}%, {p_hold:.2f}% {{ opacity: 1; transform: translateY(0px); }}\n"
+            f"  {p_end:.2f}%, 100% {{ opacity: 0; }}\n"
+            f"}}\n"
+            f".qa-card-all {{ animation: qaCardAll {qa_loop:.2f}s ease-out infinite; }}\n"
+            f".qa-ans-all {{ animation: qaAnsAll {qa_loop:.2f}s ease-out infinite; opacity: 0; }}\n"
+        )
 
     for idx, (cmd, tag, accent, tint, ans) in enumerate(qa_cards):
         col_i = idx % 2
@@ -1136,34 +1281,14 @@ def render_header(
         tag_w = fonts.measure(tag, "Fragment Mono", 400, 9.5, letter_spacing=0.9) + 16.0
         ans_lines = fonts.wrap_text(ans, "Bricolage Grotesque", 500, 14.2, qa_w - 42.0)
 
-        t0 = idx * qa_slot
-        p0 = (t0 / qa_loop) * 100.0
-        p1 = ((t0 + 0.18) / qa_loop) * 100.0
-        p_tw = ((t0 + 0.72) / qa_loop) * 100.0
-        p_ans = ((t0 + 0.96) / qa_loop) * 100.0
-        p_hold = (14.3 / qa_loop) * 100.0
-        p_end = (15.2 / qa_loop) * 100.0
-
         if not STATIC_MODE:
             qa_css.append(
-                f"@keyframes qaCard{idx} {{\n"
-                f"  0%, {p0:.2f}% {{ opacity: 0.28; }}\n"
-                f"  {p1:.2f}%, {p_hold:.2f}% {{ opacity: 1; }}\n"
-                f"  {p_end:.2f}%, 100% {{ opacity: 0.28; }}\n"
-                f"}}\n"
                 f"@keyframes qaType{idx} {{\n"
-                f"  0%, {p0:.2f}% {{ width: 0px; }}\n"
+                f"  0%, {p_tw0:.2f}% {{ width: 0px; }}\n"
                 f"  {p_tw:.2f}%, {p_hold:.2f}% {{ width: {cmd_w:.1f}px; }}\n"
                 f"  {p_end:.2f}%, 100% {{ width: 0px; }}\n"
                 f"}}\n"
-                f"@keyframes qaAns{idx} {{\n"
-                f"  0%, {p_tw:.2f}% {{ opacity: 0; transform: translateY(4px); }}\n"
-                f"  {p_ans:.2f}%, {p_hold:.2f}% {{ opacity: 1; transform: translateY(0px); }}\n"
-                f"  {p_end:.2f}%, 100% {{ opacity: 0; }}\n"
-                f"}}\n"
-                f".qa-card-{idx} {{ animation: qaCard{idx} {qa_loop:.2f}s ease-out infinite; }}\n"
                 f".qa-tw-{idx} {{ animation: qaType{idx} {qa_loop:.2f}s steps(20, end) infinite; }}\n"
-                f".qa-ans-{idx} {{ animation: qaAns{idx} {qa_loop:.2f}s ease-out infinite; opacity: 0; }}\n"
             )
 
         cw_str = f"{cmd_w:.1f}" if STATIC_MODE else "0"
@@ -1180,8 +1305,8 @@ def render_header(
                 f'font-weight="500" font-size="14.2" fill="{TEXT_PRIMARY}">{esc(ln)}</text>'
             )
 
-        c_cls = "" if STATIC_MODE else f' class="qa-card-{idx}"'
-        a_cls = "" if STATIC_MODE else f' class="qa-ans-{idx}"'
+        c_cls = "" if STATIC_MODE else ' class="qa-card-all"'
+        a_cls = "" if STATIC_MODE else ' class="qa-ans-all"'
         qa_svgs.append(
             f'<g{c_cls}>\n'
             f'  <rect x="{qx:.1f}" y="{qy:.1f}" width="{qa_w:.1f}" height="{qa_h:.1f}" rx="12" fill="{tint}" stroke="{accent}" stroke-opacity="0.24" stroke-width="1"/>\n'
@@ -1235,6 +1360,21 @@ def render_header(
     <stop offset="55%" stop-color="{METALLIC_SILVER}"/>
     <stop offset="100%" stop-color="#37474F"/>
   </radialGradient>
+  <linearGradient id="badgeFaceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#1A2634"/>
+    <stop offset="52%" stop-color="#101821"/>
+    <stop offset="100%" stop-color="#0A1017"/>
+  </linearGradient>
+  <linearGradient id="badgeIconWell" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#0A1017"/>
+    <stop offset="100%" stop-color="#15212E"/>
+  </linearGradient>
+  <linearGradient id="badgeShineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+{chr(10).join(badge_defs)}
 {chr(10).join(qa_clips)}
 """
 
@@ -1251,6 +1391,12 @@ def render_header(
   from {{ transform: rotate(0deg); }}
   to {{ transform: rotate(360deg); }}
 }}
+@keyframes badgeShine {{
+  0%, 66% {{ transform: translateX(0px) skewX(-20deg); opacity: 0; }}
+  70% {{ opacity: 1; }}
+  88% {{ transform: translateX(260px) skewX(-20deg); opacity: 1; }}
+  92%, 100% {{ transform: translateX(260px) skewX(-20deg); opacity: 0; }}
+}}
 @keyframes blinkCur {{
   0%, 49% {{ opacity: 1; }}
   50%, 100% {{ opacity: 0.15; }}
@@ -1259,6 +1405,7 @@ def render_header(
 .atom-nucleus {{ transform-origin: 0px 0px; animation: {'none' if STATIC_MODE else 'atomPulse 3.2s ease-in-out infinite'}; }}
 .atom-shell-ring {{ transform-origin: 0px 0px; animation: {'none' if STATIC_MODE else 'atomDrift 48s linear infinite'}; }}
 .blink-cur {{ animation: {'none' if STATIC_MODE else 'blinkCur 0.8s steps(2, start) infinite'}; }}
+{chr(10).join(badge_css_parts)}
 {''.join(tw_css_parts)}
 {''.join(qa_css)}
 """
@@ -1333,8 +1480,7 @@ def render_header(
     <text x="{rx:.1f}" y="260" font-family="Bricolage Grotesque" font-weight="500" font-size="16" fill="{TEXT_PRIMARY}">{esc(cred_line)}</text>
     <text x="{rx:.1f}" y="286" font-family="Fragment Mono" font-size="12.5" fill="{TEXT_MUTED}">{esc(sub_explore)}</text>
 
-    <!-- Unified Minimal 4-Metric Glass Bar -->
-    <rect x="{rx:.1f}" y="{bar_y:.1f}" width="{bar_w:.1f}" height="70" rx="13" fill="#0A1016" stroke="{CARD_BORDER}" stroke-width="1.1"/>
+    <!-- 4 Machined 3D Metric Badges -->
     {''.join(metric_cells)}
   </g>
 

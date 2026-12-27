@@ -2,10 +2,6 @@
   <img src="profile/cards/header.svg" width="100%" alt="Hirushan Rajapaksha — Cybersecurity Profile &amp; About Me" />
 </p>
 
-<p align="center">
-  <img src="https://komarev.com/ghpvc/?username=HIRUSHAN0831&label=Profile%20views&color=39E58C&style=flat" alt="Profile views" />
-</p>
-
 ### Languages and Tools:
 
 <p align="center">
@@ -22,6 +18,10 @@
 </p>
 
 # GitHub Stats
+
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=HIRUSHAN0831&label=Profile%20views&color=39E58C&style=flat" alt="Profile views" />
+</p>
 
 <p align="center">
   <img src="profile/cards/stats.svg" width="49%" alt="GitHub Statistics" />
